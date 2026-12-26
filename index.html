@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="BR Rescisão Trabalhista — offline Brazil CLT termination calculator for dismissal without just cause, resignation, mutual agreement, Aviso Prévio (30+3d/yr), 13º, férias+1/3, INSS/IRRF, and 40% FGTS fine.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BR Rescisão Trabalhista">
+  <meta property="og:description" content="Offline Brazil CLT termination &amp; Rescisão calculator: Aviso Prévio 30+3d/yr, proportional 13º &amp; férias+1/3, INSS/IRRF, and 40% FGTS fine.">
+  <title>BR Rescisão Trabalhista</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">BR Rescisão Trabalhista</strong>
+          <span class="region-badge" data-text="regionBadge">BR Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Est. net payout (TRCT)</span>
+        <span id="statusPill" class="status-pill" data-status="fgts">FGTS withdrawal + 40% fine</span>
+      </div>
+      <div class="hero-metric">
+        <output id="liquidoTrct" dir="ltr">R$ 0,00</output>
+        <span id="totalWithFgts" class="sub-metric"></span>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-cell">
+          <span data-text="grossLabel">Gross verbas</span>
+          <strong id="bdBruto" class="num" dir="ltr">R$ 0,00</strong>
+        </div>
+        <div class="stat-cell">
+          <span data-text="deductLabel">Deductions</span>
+          <strong id="bdDescontos" class="num" dir="ltr">R$ 0,00</strong>
+        </div>
+        <div class="stat-cell">
+          <span data-text="fgtsCashLabel">FGTS + fine</span>
+          <strong id="bdFgts" class="num accent-text" dir="ltr">R$ 0,00</strong>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <span id="tenureSummary" class="muted num"></span>
+        <span id="sdBadge" class="sd-tag"></span>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="tipoLabel">Termination type</span>
+        <div class="tipo-grid" role="group">
+          <button type="button" class="seg-btn" data-tipo="semJustaCausa">
+            <strong data-text="tipoSemJusta">Without just cause</strong>
+            <small data-text="tipoSemJustaSub">Full rights + 40% FGTS</small>
+          </button>
+          <button type="button" class="seg-btn" data-tipo="pedidoDemissao">
+            <strong data-text="tipoPedido">Resignation</strong>
+            <small data-text="tipoPedidoSub">Employee quit</small>
+          </button>
+          <button type="button" class="seg-btn" data-tipo="acordo">
+            <strong data-text="tipoAcordo">Mutual agreement</strong>
+            <small data-text="tipoAcordoSub">Art. 484-A · 20% FGTS</small>
+          </button>
+          <button type="button" class="seg-btn" data-tipo="justaCausa">
+            <strong data-text="tipoJusta">For just cause</strong>
+            <small data-text="tipoJustaSub">Balance + accrued vac.</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="salario" class="label" data-text="salarioLabel">Monthly gross salary (BRL)</label>
+        <div class="stepper">
+          <button id="salarioDown" type="button" aria-label="-500">−500</button>
+          <input id="salario" type="number" inputmode="decimal" min="500" max="100000" step="100" value="3500">
+          <button id="salarioUp" type="button" aria-label="+500">+500</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label for="admissao" class="label" data-text="admissaoLabel">Hire date</label>
+          <input id="admissao" type="date" value="2023-06-05">
+        </div>
+        <div class="field">
+          <label for="demissao" class="label" data-text="demissaoLabel">Termination date</label>
+          <input id="demissao" type="date" value="2026-03-18">
+        </div>
+      </div>
+
+      <div id="avisoField" class="field">
+        <span class="label" data-text="avisoLabel">Notice period (Aviso Prévio)</span>
+        <div class="mode-row" role="group">
+          <button id="avisoIndBtn" type="button" class="mode-btn" data-aviso="indenizado" data-text="avisoIndenizado">Paid in lieu</button>
+          <button id="avisoTrabBtn" type="button" class="mode-btn" data-aviso="trabalhado" data-text="avisoTrabalhado">Worked</button>
+          <button id="avisoNaoBtn" type="button" class="mode-btn" data-aviso="naoCumprido" data-text="avisoNaoCumprido" hidden>Not worked (−30d)</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <span class="label" data-text="feriasVencLabel">Accrued unused vacation</span>
+          <div class="pill-row" role="group">
+            <button type="button" class="pill-sm" data-ferias="0" data-text="feriasVenc0">None (0)</button>
+            <button type="button" class="pill-sm" data-ferias="1" data-text="feriasVenc1">+1 (+1/3)</button>
+            <button type="button" class="pill-sm" data-ferias="2" data-text="feriasVenc2">+2 (+1/3)</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label" data-text="depLabel">IRRF dependents</span>
+          <div class="pill-row" role="group">
+            <button type="button" class="pill-sm" data-dep="0">0</button>
+            <button type="button" class="pill-sm" data-dep="1">1</button>
+            <button type="button" class="pill-sm" data-dep="2">2</button>
+            <button type="button" class="pill-sm" data-dep="3">3</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="fgtsManual" class="label" data-text="fgtsLabel">Prior FGTS balance (BRL)</label>
+        <div class="fgts-row">
+          <input id="fgtsManual" type="number" inputmode="decimal" min="0" max="5000000" step="100" placeholder="Auto 8%/mo">
+          <button id="fgtsAutoBtn" type="button" class="btn-ghost-sm" data-text="fgtsResetEst">Auto 8%</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card breakdown-card">
+      <h2 class="section-title" data-text="breakdownTitle">Itemized breakdown (TRCT + FGTS)</h2>
+
+      <div class="bd-group">
+        <h3 class="group-title" data-text="secProventos">Earnings (Proventos)</h3>
+        <ul id="proventosList" class="ledger-list"></ul>
+      </div>
+
+      <div class="bd-group">
+        <h3 class="group-title" data-text="secDescontos">Payroll deductions</h3>
+        <ul id="descontosList" class="ledger-list"></ul>
+      </div>
+
+      <div class="bd-group">
+        <h3 class="group-title" data-text="secFgts">FGTS (Caixa account)</h3>
+        <ul id="fgtsList" class="ledger-list"></ul>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; CLT Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="taxTableHeading">INSS &amp; IRRF Tax Table</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-tax-table="2026" data-text="taxTable2026">2026 Table</button>
+        <button type="button" class="rule-btn" data-tax-table="2025" data-text="taxTable2025">2025 Table</button>
+      </div>
+      <p data-text="taxTableNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Country &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="br-rescisao.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=br-rescisao&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
