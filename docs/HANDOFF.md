@@ -46,3 +46,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs br-rescisao
 ## 已知限制與下一步
 - 實際 TRCT 金額可能因企業集體勞資協議（CCT/ACT）、加班費、夜班津貼或預扣差異而有所不同，僅供本機試算參考。
 - 下一步：由「GH 發布員」依序執行 `gh repo create`、推送 `main`、啟用 GitHub Pages、線上驗收並投遞 `directory-queue`（標記 `data-region="BR"` 與 `Beta`）；日後轉正前可補齊 5 角色黑盒假人驗貨（Persona QA）與全 18 語系（若無豁免）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T01:22:38.620Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/br-rescisao（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/br-rescisao/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs br-rescisao --sync --queue` 投遞至 `webApps` 待合批收錄。
