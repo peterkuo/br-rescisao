@@ -1,0 +1,1990 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="BR Rescisão Trabalhista — offline Brazil CLT termination calculator for dismissal without just cause, resignation, mutual agreement, Aviso Prévio (30+3d/yr), 13º, férias+1/3, INSS/IRRF, and 40% FGTS fine.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BR Rescisão Trabalhista">
+  <meta property="og:description" content="Offline Brazil CLT termination &amp; Rescisão calculator: Aviso Prévio 30+3d/yr, proportional 13º &amp; férias+1/3, INSS/IRRF, and 40% FGTS fine.">
+  <title>BR Rescisão Trabalhista</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], input[type="date"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="acordo"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="none"],
+.status-pill[data-status="justa"] { background: var(--danger-soft); color: var(--danger) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#liquidoTrct {
+  font-size: clamp(2rem, 7vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.92rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stat-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.stat-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.stat-cell strong {
+  font-size: 0.94rem;
+}
+
+.hero-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.84rem;
+}
+
+.sd-tag {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.sd-tag[data-eligible="true"] { color: var(--accent) }
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.82rem }
+.accent-text { color: var(--accent) }
+.danger-text { color: var(--danger) }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tipo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 6px;
+  min-height: 54px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.seg-btn strong {
+  font-size: 0.88rem;
+  line-height: 1.2;
+}
+
+.seg-btn small {
+  font-size: 0.7rem;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.seg-btn[aria-pressed="true"] small {
+  color: #e6eee9;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 56px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"],
+.fgts-row input[type="number"],
+input[type="date"] {
+  width: 100%;
+  min-width: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+.stepper input[type="number"] {
+  text-align: center;
+  font-weight: 700;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mode-btn {
+  flex: 1 1 9rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 44px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.pill-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pill-sm {
+  flex: 1 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.fgts-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.btn-ghost-sm {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.bd-group {
+  display: grid;
+  gap: 6px;
+}
+
+.group-title {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.ledger-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.ledger-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+
+.ledger-list li:first-child {
+  border-top: 0;
+}
+
+.ledger-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.exempt-pill {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.ledger-val {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .tipo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .two-col { grid-template-columns: 1fr }
+  .hero-stats { grid-template-columns: 1fr }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share {
+  display: block;
+  width: 100%;
+  margin-top: .75rem;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">BR Rescisão Trabalhista</strong>
+          <span class="region-badge" data-text="regionBadge">BR Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Est. net payout (TRCT)</span>
+        <span id="statusPill" class="status-pill" data-status="fgts">FGTS withdrawal + 40% fine</span>
+      </div>
+      <div class="hero-metric">
+        <output id="liquidoTrct" dir="ltr">R$ 0,00</output>
+        <span id="totalWithFgts" class="sub-metric"></span>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-cell">
+          <span data-text="grossLabel">Gross verbas</span>
+          <strong id="bdBruto" class="num" dir="ltr">R$ 0,00</strong>
+        </div>
+        <div class="stat-cell">
+          <span data-text="deductLabel">Deductions</span>
+          <strong id="bdDescontos" class="num" dir="ltr">R$ 0,00</strong>
+        </div>
+        <div class="stat-cell">
+          <span data-text="fgtsCashLabel">FGTS + fine</span>
+          <strong id="bdFgts" class="num accent-text" dir="ltr">R$ 0,00</strong>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <span id="tenureSummary" class="muted num"></span>
+        <span id="sdBadge" class="sd-tag"></span>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="tipoLabel">Termination type</span>
+        <div class="tipo-grid" role="group">
+          <button type="button" class="seg-btn" data-tipo="semJustaCausa">
+            <strong data-text="tipoSemJusta">Without just cause</strong>
+            <small data-text="tipoSemJustaSub">Full rights + 40% FGTS</small>
+          </button>
+          <button type="button" class="seg-btn" data-tipo="pedidoDemissao">
+            <strong data-text="tipoPedido">Resignation</strong>
+            <small data-text="tipoPedidoSub">Employee quit</small>
+          </button>
+          <button type="button" class="seg-btn" data-tipo="acordo">
+            <strong data-text="tipoAcordo">Mutual agreement</strong>
+            <small data-text="tipoAcordoSub">Art. 484-A · 20% FGTS</small>
+          </button>
+          <button type="button" class="seg-btn" data-tipo="justaCausa">
+            <strong data-text="tipoJusta">For just cause</strong>
+            <small data-text="tipoJustaSub">Balance + accrued vac.</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="salario" class="label" data-text="salarioLabel">Monthly gross salary (BRL)</label>
+        <div class="stepper">
+          <button id="salarioDown" type="button" aria-label="-500">−500</button>
+          <input id="salario" type="number" inputmode="decimal" min="500" max="100000" step="100" value="3500">
+          <button id="salarioUp" type="button" aria-label="+500">+500</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label for="admissao" class="label" data-text="admissaoLabel">Hire date</label>
+          <input id="admissao" type="date" value="2023-06-05">
+        </div>
+        <div class="field">
+          <label for="demissao" class="label" data-text="demissaoLabel">Termination date</label>
+          <input id="demissao" type="date" value="2026-03-18">
+        </div>
+      </div>
+
+      <div id="avisoField" class="field">
+        <span class="label" data-text="avisoLabel">Notice period (Aviso Prévio)</span>
+        <div class="mode-row" role="group">
+          <button id="avisoIndBtn" type="button" class="mode-btn" data-aviso="indenizado" data-text="avisoIndenizado">Paid in lieu</button>
+          <button id="avisoTrabBtn" type="button" class="mode-btn" data-aviso="trabalhado" data-text="avisoTrabalhado">Worked</button>
+          <button id="avisoNaoBtn" type="button" class="mode-btn" data-aviso="naoCumprido" data-text="avisoNaoCumprido" hidden>Not worked (−30d)</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <span class="label" data-text="feriasVencLabel">Accrued unused vacation</span>
+          <div class="pill-row" role="group">
+            <button type="button" class="pill-sm" data-ferias="0" data-text="feriasVenc0">None (0)</button>
+            <button type="button" class="pill-sm" data-ferias="1" data-text="feriasVenc1">+1 (+1/3)</button>
+            <button type="button" class="pill-sm" data-ferias="2" data-text="feriasVenc2">+2 (+1/3)</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label" data-text="depLabel">IRRF dependents</span>
+          <div class="pill-row" role="group">
+            <button type="button" class="pill-sm" data-dep="0">0</button>
+            <button type="button" class="pill-sm" data-dep="1">1</button>
+            <button type="button" class="pill-sm" data-dep="2">2</button>
+            <button type="button" class="pill-sm" data-dep="3">3</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="fgtsManual" class="label" data-text="fgtsLabel">Prior FGTS balance (BRL)</label>
+        <div class="fgts-row">
+          <input id="fgtsManual" type="number" inputmode="decimal" min="0" max="5000000" step="100" placeholder="Auto 8%/mo">
+          <button id="fgtsAutoBtn" type="button" class="btn-ghost-sm" data-text="fgtsResetEst">Auto 8%</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card breakdown-card">
+      <h2 class="section-title" data-text="breakdownTitle">Itemized breakdown (TRCT + FGTS)</h2>
+
+      <div class="bd-group">
+        <h3 class="group-title" data-text="secProventos">Earnings (Proventos)</h3>
+        <ul id="proventosList" class="ledger-list"></ul>
+      </div>
+
+      <div class="bd-group">
+        <h3 class="group-title" data-text="secDescontos">Payroll deductions</h3>
+        <ul id="descontosList" class="ledger-list"></ul>
+      </div>
+
+      <div class="bd-group">
+        <h3 class="group-title" data-text="secFgts">FGTS (Caixa account)</h3>
+        <ul id="fgtsList" class="ledger-list"></ul>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; CLT Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="taxTableHeading">INSS &amp; IRRF Tax Table</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-tax-table="2026" data-text="taxTable2026">2026 Table</button>
+        <button type="button" class="rule-btn" data-tax-table="2025" data-text="taxTable2025">2025 Table</button>
+      </div>
+      <p data-text="taxTableNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Country &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=br-rescisao&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Brazil-specific app: UI supports Portuguese (pt) + English (en) only.
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "BR Rescisão Trabalhista",
+    "regionBadge": "BR Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & CLT Rules",
+    "close": "Close",
+    "heroLabel": "Est. net payout (TRCT)",
+    "heroSubTotal": "Combined w/ FGTS withdrawal",
+    "grossLabel": "Gross verbas",
+    "deductLabel": "Deductions",
+    "fgtsCashLabel": "FGTS + fine",
+    "statusFgts40": "FGTS withdrawal + 40% fine",
+    "statusAcordo": "80% FGTS + 20% fine",
+    "statusNoFgts": "No FGTS withdrawal",
+    "statusJustaCausa": "Just cause (reduced rights)",
+    "sdYes": "Unemployment ins.: Eligible*",
+    "sdNo": "Unemployment ins.: No",
+    "tipoLabel": "Termination type",
+    "tipoSemJusta": "Without just cause",
+    "tipoSemJustaSub": "Full rights + 40% FGTS",
+    "tipoPedido": "Resignation",
+    "tipoPedidoSub": "Employee quit",
+    "tipoAcordo": "Mutual agreement",
+    "tipoAcordoSub": "Art. 484-A · 20% FGTS",
+    "tipoJusta": "For just cause",
+    "tipoJustaSub": "Balance + accrued vac.",
+    "salarioLabel": "Monthly gross salary (BRL)",
+    "admissaoLabel": "Hire date",
+    "demissaoLabel": "Termination date",
+    "tenureSummary": "{y}y {m}m · Notice: {av}d · 13th: {d13}/12 · Vac.: {df}/12",
+    "avisoLabel": "Notice period (Aviso Prévio)",
+    "avisoIndenizado": "Paid in lieu (Indenizado)",
+    "avisoTrabalhado": "Worked (Trabalhado)",
+    "avisoNaoCumprido": "Not worked (−30d deduction)",
+    "feriasVencLabel": "Accrued unused vacation",
+    "feriasVenc0": "None (0)",
+    "feriasVenc1": "+1 period (+1/3)",
+    "feriasVenc2": "+2 periods (+1/3)",
+    "fgtsLabel": "Prior FGTS balance (BRL)",
+    "fgtsPlaceholder": "Auto 8%/mo ({est})",
+    "fgtsResetEst": "Auto 8%",
+    "depLabel": "IRRF dependents",
+    "breakdownTitle": "Itemized breakdown (TRCT + FGTS)",
+    "secProventos": "Earnings (Proventos)",
+    "itemSaldo": "Salary balance ({d}/30d)",
+    "itemAviso": "Notice period ({d}d)",
+    "item13Prop": "Proportional 13th ({m}/12)",
+    "item13Aviso": "13th on notice ({m}/12)",
+    "itemFeriasProp": "Proportional vacation + 1/3 ({m}/12)",
+    "itemFeriasAviso": "Vacation on notice + 1/3 ({m}/12)",
+    "itemFeriasVenc": "Accrued vacation + 1/3",
+    "secDescontos": "Payroll deductions",
+    "itemInssSal": "INSS on salary",
+    "itemIrrfSal": "IRRF on salary",
+    "itemInss13": "INSS on 13th",
+    "itemIrrf13": "IRRF on 13th",
+    "itemDescAviso": "Unworked notice deduction",
+    "secFgts": "FGTS (Caixa account)",
+    "itemFgtsBase": "Accumulated + termination month",
+    "itemFgtsMulta": "FGTS fine ({rate}%)",
+    "itemFgtsSaque": "Est. withdrawable FGTS",
+    "exemptBadge": "Tax-exempt",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Brazil CLT 2025–2026). Not official legal, tax, or accounting advice.",
+    "taxTableHeading": "INSS & IRRF Tax Table",
+    "taxTable2026": "2026 Table (Lei 15.270 · R$ 5k IRRF exempt)",
+    "taxTable2025": "2025 Table (Portaria MPS/MF nº 6)",
+    "taxTableNote": "Proportional notice follows Lei 12.506/2011 (30 days + 3 days/year, up to 90 days). Indemnified vacation (+1/3), indemnified notice, and FGTS fine are exempt from INSS and IRRF upon termination.",
+    "regionHeading": "Applicable Country & Disclaimer",
+    "regionNotice": "Built strictly for Brazil CLT labor termination (BR). Uses 2025–2026 INSS progressive brackets, IRRF tables (incl. Lei 15.270/2025), Lei 12.506/2011 proportional notice, and 40%/20% FGTS fine constants for local estimation only. Always verify your official TRCT with HR, union, or a labor specialist.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "BR Rescisão Trabalhista ({tipo})\nSalário: {sal} · {adm} → {dem}\nLíquido TRCT: {trct} (Bruto: {bruto} − Desc.: {desc})\nFGTS + Multa ({rate}%): {fgts}\nTotal estimado: {total}"
+  },
+  "pt": {
+    "name": "Português (Brasil)",
+    "appTitle": "Rescisão Trabalhista CLT",
+    "regionBadge": "Brasil · CLT",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda e Regras CLT",
+    "close": "Fechar",
+    "heroLabel": "Líquido estimado na rescisão (TRCT)",
+    "heroSubTotal": "Total c/ saque do FGTS",
+    "grossLabel": "Total bruto",
+    "deductLabel": "Descontos",
+    "fgtsCashLabel": "FGTS + multa",
+    "statusFgts40": "Saque FGTS + multa 40%",
+    "statusAcordo": "Saque 80% FGTS + multa 20%",
+    "statusNoFgts": "Sem saque do FGTS",
+    "statusJustaCausa": "Justa causa (verbas reduzidas)",
+    "sdYes": "Seguro-desemprego: Elegível*",
+    "sdNo": "Seguro-desemprego: Não",
+    "tipoLabel": "Tipo de desligamento",
+    "tipoSemJusta": "Sem justa causa",
+    "tipoSemJustaSub": "Verbas integrais + 40% FGTS",
+    "tipoPedido": "Pedido de demissão",
+    "tipoPedidoSub": "Iniciativa do trabalhador",
+    "tipoAcordo": "Acordo mútuo",
+    "tipoAcordoSub": "Art. 484-A · 20% FGTS",
+    "tipoJusta": "Com justa causa",
+    "tipoJustaSub": "Saldo + férias vencidas",
+    "salarioLabel": "Salário bruto mensal (R$)",
+    "admissaoLabel": "Data de admissão",
+    "demissaoLabel": "Data de demissão",
+    "tenureSummary": "{y}a {m}m · Aviso: {av}d · 13º: {d13}/12 · Férias: {df}/12",
+    "avisoLabel": "Aviso prévio",
+    "avisoIndenizado": "Indenizado",
+    "avisoTrabalhado": "Trabalhado",
+    "avisoNaoCumprido": "Não cumprido (desconto 30d)",
+    "feriasVencLabel": "Férias vencidas não gozadas",
+    "feriasVenc0": "Não (0)",
+    "feriasVenc1": "+1 período (+1/3)",
+    "feriasVenc2": "+2 períodos (+1/3)",
+    "fgtsLabel": "Saldo FGTS anterior (R$)",
+    "fgtsPlaceholder": "Est. 8%/mês ({est})",
+    "fgtsResetEst": "Estimar 8%",
+    "depLabel": "Dependentes IRRF",
+    "breakdownTitle": "Memória de cálculo (TRCT + FGTS)",
+    "secProventos": "Proventos (Verbas)",
+    "itemSaldo": "Saldo de salário ({d}/30d)",
+    "itemAviso": "Aviso prévio indenizado ({d}d)",
+    "item13Prop": "13º salário proporcional ({m}/12)",
+    "item13Aviso": "13º sobre aviso ({m}/12)",
+    "itemFeriasProp": "Férias proporcionais + 1/3 ({m}/12)",
+    "itemFeriasAviso": "Férias sobre aviso + 1/3 ({m}/12)",
+    "itemFeriasVenc": "Férias vencidas + 1/3",
+    "secDescontos": "Descontos em folha",
+    "itemInssSal": "INSS sobre salário",
+    "itemIrrfSal": "IRRF sobre salário",
+    "itemInss13": "INSS sobre 13º",
+    "itemIrrf13": "IRRF sobre 13º",
+    "itemDescAviso": "Desconto aviso não cumprido",
+    "secFgts": "FGTS (Conta Caixa)",
+    "itemFgtsBase": "Saldo anterior + FGTS do mês",
+    "itemFgtsMulta": "Multa rescisória FGTS ({rate}%)",
+    "itemFgtsSaque": "Saque estimado do FGTS",
+    "exemptBadge": "Isento",
+    "copySummary": "Copiar resumo",
+    "reset": "Resetar",
+    "copied": "Resumo copiado.",
+    "copyFallback": "Falha ao copiar. Selecione os valores na tela.",
+    "resetDone": "Valores restaurados.",
+    "undo": "Desfazer",
+    "disclaimerShort": "Apenas estimativa local (CLT Brasil 2025–2026). Não substitui orientação jurídica, contábil ou TRCT oficial.",
+    "taxTableHeading": "Tabela de INSS e IRRF",
+    "taxTable2026": "Tabela 2026 (Lei 15.270 · isenção até R$ 5 mil)",
+    "taxTable2025": "Tabela 2025 (Portaria MPS/MF nº 6)",
+    "taxTableNote": "O aviso prévio proporcional segue a Lei 12.506/2011 (30 dias + 3 dias por ano completo, limite de 90 dias). Férias indenizadas (+1/3), aviso prévio indenizado e multa de 40%/20% do FGTS são isentos de INSS e IRRF na rescisão.",
+    "regionHeading": "País aplicável e aviso legal",
+    "regionNotice": "Ferramenta exclusiva para rescisão trabalhista sob a CLT do Brasil (BR). Utiliza as faixas progressivas de INSS e IRRF 2025–2026 (incluindo Lei 15.270/2025), aviso prévio da Lei 12.506/2011 e multa do FGTS apenas para simulação local. Confira o TRCT oficial com o RH, sindicato ou contador.",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "moreApps": "Mais apps de TaiOne ↗",
+    "moreAppsAria": "Mais apps de TaiOne (abre em uma nova aba)",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "share": "Compartilhar",
+    "shareCopied": "Link copiado.",
+    "shareFailed": "Não foi possível compartilhar ou copiar o link.",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "summaryTemplate": "Rescisão Trabalhista CLT ({tipo})\nSalário: {sal} · {adm} → {dem}\nLíquido TRCT: {trct} (Bruto: {bruto} − Desc.: {desc})\nFGTS + Multa ({rate}%): {fgts}\nTotal estimado: {total}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Brazil CLT Rescisão Trabalhista calculation engine (2025–2026 official constants).
+// Pure functions with zero DOM/network dependencies; safe for Node unit tests and browser use.
+
+const TERMINATION_TYPES = Object.freeze(['semJustaCausa', 'pedidoDemissao', 'acordo', 'justaCausa']);
+const AVISO_MODES = Object.freeze(['indenizado', 'trabalhado', 'naoCumprido']);
+const TAX_TABLES = Object.freeze(['2026', '2025']);
+
+const DEFAULT_CONFIG = Object.freeze({
+  tipo: 'semJustaCausa',
+  aviso: 'indenizado',
+  salario: 3500,
+  admissao: '2023-06-05',
+  demissao: '2026-03-18',
+  feriasVencidas: 0,
+  dependentes: 0,
+  fgtsManual: null,
+  taxTable: '2026'
+});
+
+const INSS_TABLES = {
+  '2025': [
+    { limit: 1518.00, rate: 0.075 },
+    { limit: 2793.88, rate: 0.09 },
+    { limit: 4190.83, rate: 0.12 },
+    { limit: 8157.41, rate: 0.14 }
+  ],
+  '2026': [
+    { limit: 1621.00, rate: 0.075 },
+    { limit: 2902.84, rate: 0.09 },
+    { limit: 4354.27, rate: 0.12 },
+    { limit: 8475.55, rate: 0.14 }
+  ]
+};
+
+const IRRF_DEP_DEDUCTION = 189.59;
+const IRRF_SIMPLIFIED_DEDUCTION = 607.20;
+
+function round2(n) {
+  return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+}
+
+function clamp(n, lo, hi) {
+  return Math.min(hi, Math.max(lo, n));
+}
+
+function daysInMonth(year, month1to12) {
+  return new Date(Date.UTC(year, month1to12, 0)).getUTCDate();
+}
+
+function parseYmd(str, fallback) {
+  const s = typeof str === 'string' ? str.trim() : '';
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!m) return parseYmd(fallback, '2026-03-18');
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  if (y < 1970 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > daysInMonth(y, mo)) {
+    return parseYmd(fallback, '2026-03-18');
+  }
+  return { y, m: mo, d, iso: s, ms: Date.UTC(y, mo - 1, d) };
+}
+
+function normalizeConfig(raw = {}) {
+  const tipo = TERMINATION_TYPES.includes(raw.tipo) ? raw.tipo : DEFAULT_CONFIG.tipo;
+  let aviso = AVISO_MODES.includes(raw.aviso) ? raw.aviso : DEFAULT_CONFIG.aviso;
+  if (tipo === 'semJustaCausa' || tipo === 'acordo') {
+    if (aviso === 'naoCumprido') aviso = 'indenizado';
+  } else if (tipo === 'pedidoDemissao') {
+    if (aviso === 'indenizado') aviso = 'naoCumprido';
+  } else {
+    aviso = 'trabalhado';
+  }
+
+  const salarioRaw = Number(raw.salario);
+  const salario = Number.isFinite(salarioRaw) ? round2(clamp(salarioRaw, 500, 100000)) : DEFAULT_CONFIG.salario;
+
+  const adm = parseYmd(raw.admissao, DEFAULT_CONFIG.admissao);
+  let dem = parseYmd(raw.demissao, DEFAULT_CONFIG.demissao);
+  if (dem.ms < adm.ms) dem = adm;
+
+  const feriasRaw = Number(raw.feriasVencidas);
+  const feriasVencidas = Number.isFinite(feriasRaw) ? clamp(Math.round(feriasRaw), 0, 2) : DEFAULT_CONFIG.feriasVencidas;
+
+  const depRaw = Number(raw.dependentes);
+  const dependentes = Number.isFinite(depRaw) ? clamp(Math.round(depRaw), 0, 10) : DEFAULT_CONFIG.dependentes;
+
+  let fgtsManual = null;
+  if (raw.fgtsManual !== null && raw.fgtsManual !== '' && raw.fgtsManual !== undefined) {
+    const fgtsNum = Number(raw.fgtsManual);
+    if (Number.isFinite(fgtsNum) && fgtsNum >= 0) fgtsManual = round2(clamp(fgtsNum, 0, 5000000));
+  }
+
+  const taxTable = TAX_TABLES.includes(raw.taxTable) ? raw.taxTable : DEFAULT_CONFIG.taxTable;
+
+  return {
+    tipo,
+    aviso,
+    salario,
+    admissao: adm.iso,
+    demissao: dem.iso,
+    feriasVencidas,
+    dependentes,
+    fgtsManual,
+    taxTable
+  };
+}
+
+function computeTenure(admissaoIso, demissaoIso) {
+  const adm = parseYmd(admissaoIso, DEFAULT_CONFIG.admissao);
+  const dem = parseYmd(demissaoIso, DEFAULT_CONFIG.demissao);
+  if (dem.ms < adm.ms) {
+    return {
+      anosCompletos: 0,
+      mesesRestantes: 0,
+      diasTrabalhados: 0,
+      meses13: 0,
+      mesesFerias: 0,
+      mesesTotais: 0,
+      diasAviso: 30
+    };
+  }
+
+  let anosCompletos = dem.y - adm.y;
+  if (dem.m < adm.m || (dem.m === adm.m && dem.d < adm.d)) {
+    anosCompletos--;
+  }
+  anosCompletos = Math.max(0, anosCompletos);
+
+  // Days worked in termination month (CLT Art. 64: 30-day divisor; full month = 30 days)
+  const lastDayDemMonth = daysInMonth(dem.y, dem.m);
+  let diasTrabalhados;
+  if (adm.y === dem.y && adm.m === dem.m) {
+    diasTrabalhados = adm.d === 1 && dem.d === lastDayDemMonth ? 30 : Math.min(30, dem.d - adm.d + 1);
+  } else {
+    diasTrabalhados = dem.d === lastDayDemMonth ? 30 : Math.min(30, dem.d);
+  }
+
+  // 13º salário proportional avos in termination year (1/12 per month with >= 15 days worked)
+  let meses13 = 0;
+  for (let m = 1; m <= dem.m; m++) {
+    if (adm.y === dem.y && m < adm.m) continue;
+    const startD = (adm.y === dem.y && m === adm.m) ? adm.d : 1;
+    const endD = m === dem.m ? dem.d : daysInMonth(dem.y, m);
+    if (endD - startD + 1 >= 15) meses13++;
+  }
+
+  // Férias proporcionais avos since latest employment anniversary (15+ days = +1/12)
+  const annivY = (dem.m > adm.m || (dem.m === adm.m && dem.d >= adm.d)) ? dem.y : dem.y - 1;
+  let curY = annivY;
+  let curM = adm.m;
+  let curD = Math.min(adm.d, daysInMonth(curY, curM));
+  let mesesFerias = 0;
+
+  for (let step = 0; step < 12; step++) {
+    let nextY = curY;
+    let nextM = curM + 1;
+    if (nextM > 12) { nextM = 1; nextY++; }
+    const nextD = Math.min(adm.d, daysInMonth(nextY, nextM));
+    const nextMs = Date.UTC(nextY, nextM - 1, nextD);
+    if (nextMs <= dem.ms) {
+      mesesFerias++;
+      curY = nextY;
+      curM = nextM;
+      curD = nextD;
+    } else {
+      break;
+    }
+  }
+  const anchorMs = Date.UTC(curY, curM - 1, curD);
+  const remDays = Math.round((dem.ms - anchorMs) / 86400000);
+  if (remDays >= 14 && mesesFerias < 12) mesesFerias++;
+
+  const mesesTotais = anosCompletos * 12 + mesesFerias;
+  // Lei 12.506/2011: 30 days + 3 days per complete year, capped at 90 days total
+  const diasAviso = Math.min(90, 30 + anosCompletos * 3);
+
+  return {
+    anosCompletos,
+    mesesRestantes: mesesFerias,
+    diasTrabalhados,
+    meses13,
+    mesesFerias,
+    mesesTotais,
+    diasAviso
+  };
+}
+
+function calcINSS(gross, taxTable = '2026') {
+  const base = Math.max(0, Number(gross) || 0);
+  if (base === 0) return 0;
+  const brackets = INSS_TABLES[taxTable] || INSS_TABLES['2026'];
+  let total = 0;
+  let prev = 0;
+  for (const { limit, rate } of brackets) {
+    if (base <= prev) break;
+    const slice = Math.min(base, limit) - prev;
+    total += slice * rate;
+    prev = limit;
+  }
+  return round2(total);
+}
+
+function calcStandardIRRF(base) {
+  if (base <= 2428.80) return 0;
+  if (base <= 2826.65) return Math.max(0, base * 0.075 - 182.16);
+  if (base <= 3751.05) return Math.max(0, base * 0.15 - 394.16);
+  if (base <= 4664.68) return Math.max(0, base * 0.225 - 675.49);
+  return Math.max(0, base * 0.275 - 908.73);
+}
+
+function calcIRRF(grossTaxable, inss, dependentes = 0, taxTable = '2026') {
+  const gross = Math.max(0, Number(grossTaxable) || 0);
+  if (gross === 0) return 0;
+  const legalDed = (Number(inss) || 0) + Math.max(0, Number(dependentes) || 0) * IRRF_DEP_DEDUCTION;
+  const effDed = Math.max(legalDed, IRRF_SIMPLIFIED_DEDUCTION);
+  const base = Math.max(0, gross - effDed);
+  let ir = calcStandardIRRF(base);
+
+  if (taxTable === '2026') {
+    if (gross <= 5000) return 0;
+    if (gross <= 7350) {
+      const redutor = Math.max(0, 978.62 - 0.133145 * gross);
+      ir = Math.max(0, ir - redutor);
+    }
+  }
+  return round2(ir);
+}
+
+function computeRescisao(rawConfig = {}) {
+  const config = normalizeConfig(rawConfig);
+  const tenure = computeTenure(config.admissao, config.demissao);
+  const { salario, tipo, aviso, feriasVencidas, dependentes, taxTable } = config;
+
+  // 1. Verbas rescisórias (Proventos)
+  const saldoSalario = round2((salario / 30) * tenure.diasTrabalhados);
+
+  let avisoPrevioValor = 0;
+  let avosAviso = 0;
+  let avisoFator = 1;
+  if (tipo === 'semJustaCausa' && aviso === 'indenizado') {
+    avisoPrevioValor = round2((salario / 30) * tenure.diasAviso);
+    avosAviso = Math.floor(tenure.diasAviso / 30) + ((tenure.diasAviso % 30) >= 15 ? 1 : 0);
+  } else if (tipo === 'acordo' && aviso === 'indenizado') {
+    avisoFator = 0.5;
+    avisoPrevioValor = round2((salario / 30) * tenure.diasAviso * 0.5);
+    avosAviso = Math.floor(tenure.diasAviso / 30) + ((tenure.diasAviso % 30) >= 15 ? 1 : 0);
+  }
+
+  let decimoTerceiroProp = 0;
+  let decimoTerceiroAviso = 0;
+  let feriasPropBase = 0;
+  let feriasPropTerco = 0;
+  let feriasAviso = 0;
+
+  if (tipo !== 'justaCausa') {
+    decimoTerceiroProp = round2((salario / 12) * tenure.meses13);
+    decimoTerceiroAviso = round2((salario / 12) * avosAviso * avisoFator);
+    feriasPropBase = round2((salario / 12) * tenure.mesesFerias);
+    feriasPropTerco = round2(feriasPropBase / 3);
+    const feriasAvisoBase = round2((salario / 12) * avosAviso * avisoFator);
+    feriasAviso = round2(feriasAvisoBase * (4 / 3));
+  }
+
+  const feriasVencidasTotal = round2(feriasVencidas * salario * (4 / 3));
+  const feriasPropTotal = round2(feriasPropBase + feriasPropTerco);
+
+  const totalBruto = round2(
+    saldoSalario +
+    avisoPrevioValor +
+    decimoTerceiroProp +
+    decimoTerceiroAviso +
+    feriasPropTotal +
+    feriasAviso +
+    feriasVencidasTotal
+  );
+
+  // 2. Descontos (INSS / IRRF / Aviso não cumprido)
+  // Férias indenizadas + 1/3, aviso prévio indenizado e multa FGTS são isentos de INSS/IRRF na rescisão.
+  const inssSalario = calcINSS(saldoSalario, taxTable);
+  const irrfSalario = calcIRRF(saldoSalario, inssSalario, dependentes, taxTable);
+
+  const base13Tributavel = round2(decimoTerceiroProp);
+  const inss13 = calcINSS(base13Tributavel, taxTable);
+  const irrf13 = calcIRRF(base13Tributavel, inss13, dependentes, taxTable);
+
+  const descontoAviso = (tipo === 'pedidoDemissao' && aviso === 'naoCumprido') ? round2(salario) : 0;
+
+  const totalDescontos = round2(inssSalario + irrfSalario + inss13 + irrf13 + descontoAviso);
+  const liquidoTRCT = round2(Math.max(0, totalBruto - totalDescontos));
+
+  // 3. FGTS & Multa Rescisória (conta vinculada Caixa)
+  const fgtsEstimadoBase = round2(salario * 0.08 * tenure.mesesTotais);
+  const fgtsSaldoAnterior = config.fgtsManual !== null ? config.fgtsManual : fgtsEstimadoBase;
+  const fgtsMesRescisao = round2((saldoSalario + decimoTerceiroProp + avisoPrevioValor + decimoTerceiroAviso) * 0.08);
+  const fgtsBaseMulta = round2(fgtsSaldoAnterior + fgtsMesRescisao);
+
+  let multaRate = 0;
+  let saqueRate = 0;
+  let seguroDesemprego = false;
+  if (tipo === 'semJustaCausa') {
+    multaRate = 0.40;
+    saqueRate = 1.0;
+    seguroDesemprego = tenure.mesesTotais >= 12;
+  } else if (tipo === 'acordo') {
+    multaRate = 0.20;
+    saqueRate = 0.80;
+    seguroDesemprego = false;
+  }
+
+  const fgtsMulta = round2(fgtsBaseMulta * multaRate);
+  const fgtsTotalConta = round2(fgtsBaseMulta + fgtsMulta);
+  const fgtsSaqueEstimado = round2((fgtsBaseMulta * saqueRate) + fgtsMulta);
+  const totalGeralReceber = round2(liquidoTRCT + fgtsSaqueEstimado);
+
+  return {
+    config,
+    tenure,
+    proventos: {
+      saldoSalario,
+      avisoPrevioValor,
+      avosAviso,
+      decimoTerceiroProp,
+      decimoTerceiroAviso,
+      feriasPropBase,
+      feriasPropTerco,
+      feriasPropTotal,
+      feriasAviso,
+      feriasVencidasTotal,
+      totalBruto
+    },
+    descontos: {
+      inssSalario,
+      irrfSalario,
+      inss13,
+      irrf13,
+      descontoAviso,
+      totalDescontos
+    },
+    fgts: {
+      isEstimated: config.fgtsManual === null,
+      fgtsEstimadoBase,
+      fgtsSaldoAnterior,
+      fgtsMesRescisao,
+      fgtsBaseMulta,
+      multaRate,
+      fgtsMulta,
+      saqueRate,
+      fgtsTotalConta,
+      fgtsSaqueEstimado
+    },
+    liquidoTRCT,
+    totalGeralReceber,
+    direitos: {
+      saqueFGTS: saqueRate > 0,
+      seguroDesemprego
+    }
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    TERMINATION_TYPES,
+    AVISO_MODES,
+    TAX_TABLES,
+    DEFAULT_CONFIG,
+    normalizeConfig,
+    computeTenure,
+    calcINSS,
+    calcIRRF,
+    computeRescisao
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'br-rescisao.language';
+const stateKey = 'br-rescisao.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('archive:br-rescisao:v001:' + stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_CONFIG);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_CONFIG);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_CONFIG);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:br-rescisao:v001:' + stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:br-rescisao:v001:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatBRL(amount) {
+  const n = Number(amount) || 0;
+  return 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'br-rescisao', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:br-rescisao:v001:' + storageKey, choice);
+    else localStorage.removeItem('archive:br-rescisao:v001:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function makeLedgerItem(label, amountText, opts = {}) {
+  const li = document.createElement('li');
+  const left = document.createElement('span');
+  left.className = 'ledger-label';
+  const textSpan = document.createElement('span');
+  textSpan.textContent = label;
+  left.append(textSpan);
+  if (opts.exemptLabel) {
+    const badge = document.createElement('span');
+    badge.className = 'exempt-pill';
+    badge.textContent = opts.exemptLabel;
+    left.append(badge);
+  }
+  const right = document.createElement('strong');
+  right.className = 'ledger-val' + (opts.negative ? ' danger-text' : opts.accent ? ' accent-text' : '');
+  right.dir = 'ltr';
+  right.textContent = amountText;
+  li.append(left, right);
+  return li;
+}
+
+function render() {
+  const t = messages[currentLang()];
+  const res = computeRescisao(state);
+  state = res.config;
+
+  // Hero card
+  const pill = el('statusPill');
+  if (state.tipo === 'semJustaCausa') {
+    pill.dataset.status = 'fgts';
+    pill.textContent = t.statusFgts40;
+  } else if (state.tipo === 'acordo') {
+    pill.dataset.status = 'acordo';
+    pill.textContent = t.statusAcordo;
+  } else if (state.tipo === 'justaCausa') {
+    pill.dataset.status = 'justa';
+    pill.textContent = t.statusJustaCausa;
+  } else {
+    pill.dataset.status = 'none';
+    pill.textContent = t.statusNoFgts;
+  }
+
+  el('liquidoTrct').textContent = formatBRL(res.liquidoTRCT);
+  el('totalWithFgts').textContent = res.fgts.fgtsSaqueEstimado > 0
+    ? `${t.heroSubTotal}: ${formatBRL(res.totalGeralReceber)}`
+    : '';
+
+  el('bdBruto').textContent = formatBRL(res.proventos.totalBruto);
+  el('bdDescontos').textContent = '−' + formatBRL(res.descontos.totalDescontos);
+  el('bdFgts').textContent = formatBRL(res.fgts.fgtsSaqueEstimado);
+
+  el('tenureSummary').textContent = t.tenureSummary
+    .replace('{y}', String(res.tenure.anosCompletos))
+    .replace('{m}', String(res.tenure.mesesRestantes))
+    .replace('{av}', String(res.tenure.diasAviso))
+    .replace('{d13}', String(res.tenure.meses13))
+    .replace('{df}', String(res.tenure.mesesFerias));
+
+  const sdBadge = el('sdBadge');
+  sdBadge.dataset.eligible = String(res.direitos.seguroDesemprego);
+  sdBadge.textContent = res.direitos.seguroDesemprego ? t.sdYes : t.sdNo;
+
+  // Pressed states
+  for (const btn of document.querySelectorAll('[data-tipo]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.tipo === state.tipo));
+  }
+  for (const btn of document.querySelectorAll('[data-aviso]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.aviso === state.aviso));
+  }
+  for (const btn of document.querySelectorAll('[data-ferias]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.ferias) === state.feriasVencidas));
+  }
+  for (const btn of document.querySelectorAll('[data-dep]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.dep) === state.dependentes));
+  }
+  for (const btn of document.querySelectorAll('[data-tax-table]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.taxTable === state.taxTable));
+  }
+
+  // Contextual aviso options
+  const avisoField = el('avisoField');
+  const indBtn = el('avisoIndBtn');
+  const trabBtn = el('avisoTrabBtn');
+  const naoBtn = el('avisoNaoBtn');
+  if (state.tipo === 'justaCausa') {
+    avisoField.hidden = true;
+  } else if (state.tipo === 'pedidoDemissao') {
+    avisoField.hidden = false;
+    indBtn.hidden = true;
+    trabBtn.hidden = false;
+    naoBtn.hidden = false;
+  } else {
+    avisoField.hidden = false;
+    indBtn.hidden = false;
+    trabBtn.hidden = false;
+    naoBtn.hidden = true;
+  }
+
+  // Inputs sync
+  const salInput = el('salario');
+  if (document.activeElement !== salInput) salInput.value = String(state.salario);
+  const admInput = el('admissao');
+  if (document.activeElement !== admInput) admInput.value = state.admissao;
+  const demInput = el('demissao');
+  if (document.activeElement !== demInput) demInput.value = state.demissao;
+
+  const fgtsInput = el('fgtsManual');
+  fgtsInput.placeholder = t.fgtsPlaceholder.replace('{est}', formatBRL(res.fgts.fgtsEstimadoBase));
+  if (document.activeElement !== fgtsInput) {
+    fgtsInput.value = state.fgtsManual !== null ? String(state.fgtsManual) : '';
+  }
+
+  // Breakdown lists
+  const prov = [];
+  prov.push(makeLedgerItem(
+    t.itemSaldo.replace('{d}', String(res.tenure.diasTrabalhados)),
+    formatBRL(res.proventos.saldoSalario)
+  ));
+  if (res.proventos.avisoPrevioValor > 0) {
+    prov.push(makeLedgerItem(
+      t.itemAviso.replace('{d}', String(res.tenure.diasAviso)),
+      formatBRL(res.proventos.avisoPrevioValor),
+      { exemptLabel: t.exemptBadge }
+    ));
+  }
+  if (res.proventos.decimoTerceiroProp > 0) {
+    prov.push(makeLedgerItem(
+      t.item13Prop.replace('{m}', String(res.tenure.meses13)),
+      formatBRL(res.proventos.decimoTerceiroProp)
+    ));
+  }
+  if (res.proventos.decimoTerceiroAviso > 0) {
+    prov.push(makeLedgerItem(
+      t.item13Aviso.replace('{m}', String(res.proventos.avosAviso)),
+      formatBRL(res.proventos.decimoTerceiroAviso),
+      { exemptLabel: t.exemptBadge }
+    ));
+  }
+  if (res.proventos.feriasPropTotal > 0) {
+    prov.push(makeLedgerItem(
+      t.itemFeriasProp.replace('{m}', String(res.tenure.mesesFerias)),
+      formatBRL(res.proventos.feriasPropTotal),
+      { exemptLabel: t.exemptBadge }
+    ));
+  }
+  if (res.proventos.feriasAviso > 0) {
+    prov.push(makeLedgerItem(
+      t.itemFeriasAviso.replace('{m}', String(res.proventos.avosAviso)),
+      formatBRL(res.proventos.feriasAviso),
+      { exemptLabel: t.exemptBadge }
+    ));
+  }
+  if (res.proventos.feriasVencidasTotal > 0) {
+    prov.push(makeLedgerItem(
+      t.itemFeriasVenc,
+      formatBRL(res.proventos.feriasVencidasTotal),
+      { exemptLabel: t.exemptBadge }
+    ));
+  }
+  el('proventosList').replaceChildren(...prov);
+
+  const desc = [];
+  desc.push(makeLedgerItem(t.itemInssSal, '−' + formatBRL(res.descontos.inssSalario), { negative: true }));
+  desc.push(makeLedgerItem(t.itemIrrfSal, '−' + formatBRL(res.descontos.irrfSalario), { negative: true }));
+  if (res.proventos.decimoTerceiroProp > 0) {
+    desc.push(makeLedgerItem(t.itemInss13, '−' + formatBRL(res.descontos.inss13), { negative: true }));
+    desc.push(makeLedgerItem(t.itemIrrf13, '−' + formatBRL(res.descontos.irrf13), { negative: true }));
+  }
+  if (res.descontos.descontoAviso > 0) {
+    desc.push(makeLedgerItem(t.itemDescAviso, '−' + formatBRL(res.descontos.descontoAviso), { negative: true }));
+  }
+  el('descontosList').replaceChildren(...desc);
+
+  const fgtsItems = [
+    makeLedgerItem(t.itemFgtsBase, formatBRL(res.fgts.fgtsBaseMulta)),
+    makeLedgerItem(
+      t.itemFgtsMulta.replace('{rate}', String(Math.round(res.fgts.multaRate * 100))),
+      formatBRL(res.fgts.fgtsMulta),
+      { exemptLabel: t.exemptBadge }
+    ),
+    makeLedgerItem(t.itemFgtsSaque, formatBRL(res.fgts.fgtsSaqueEstimado), { accent: true })
+  ];
+  el('fgtsList').replaceChildren(...fgtsItems);
+}
+
+// Event wiring
+for (const btn of document.querySelectorAll('[data-tipo]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, tipo: btn.dataset.tipo });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-aviso]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, aviso: btn.dataset.aviso });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-ferias]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, feriasVencidas: Number(btn.dataset.ferias) });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-dep]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, dependentes: Number(btn.dataset.dep) });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-tax-table]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, taxTable: btn.dataset.taxTable });
+    saveState();
+    render();
+  };
+}
+
+function updateSalario(next) {
+  state = normalizeConfig({ ...state, salario: next });
+  saveState();
+  render();
+}
+
+el('salarioDown').onclick = () => updateSalario(state.salario - 500);
+el('salarioUp').onclick = () => updateSalario(state.salario + 500);
+el('salario').oninput = () => {
+  const v = Number(el('salario').value);
+  if (Number.isFinite(v) && v >= 500) updateSalario(v);
+};
+el('salario').onblur = () => { el('salario').value = String(state.salario); };
+
+el('admissao').onchange = () => {
+  state = normalizeConfig({ ...state, admissao: el('admissao').value });
+  saveState();
+  render();
+};
+el('demissao').onchange = () => {
+  state = normalizeConfig({ ...state, demissao: el('demissao').value });
+  saveState();
+  render();
+};
+
+el('fgtsManual').oninput = () => {
+  const raw = el('fgtsManual').value.trim();
+  state = normalizeConfig({ ...state, fgtsManual: raw === '' ? null : Number(raw) });
+  saveState();
+  render();
+};
+el('fgtsAutoBtn').onclick = () => {
+  state = normalizeConfig({ ...state, fgtsManual: null });
+  el('fgtsManual').value = '';
+  saveState();
+  render();
+};
+
+el('copySummary').onclick = async () => {
+  const t = messages[currentLang()];
+  const res = computeRescisao(state);
+  const tipoLabels = {
+    semJustaCausa: t.tipoSemJusta,
+    pedidoDemissao: t.tipoPedido,
+    acordo: t.tipoAcordo,
+    justaCausa: t.tipoJusta
+  };
+  const text = t.summaryTemplate
+    .replace('{tipo}', tipoLabels[state.tipo])
+    .replace('{sal}', formatBRL(state.salario))
+    .replace('{adm}', state.admissao)
+    .replace('{dem}', state.demissao)
+    .replace('{trct}', formatBRL(res.liquidoTRCT))
+    .replace('{bruto}', formatBRL(res.proventos.totalBruto))
+    .replace('{desc}', formatBRL(res.descontos.totalDescontos))
+    .replace('{rate}', String(Math.round(res.fgts.multaRate * 100)))
+    .replace('{fgts}', formatBRL(res.fgts.fgtsSaqueEstimado))
+    .replace('{total}', formatBRL(res.totalGeralReceber));
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_CONFIG);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+// Global keyboard shortcut '?' to open Help when not typing in an input
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+// Global error boundary fallback
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'br-rescisao-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey === event.metaKey || event.key.toLowerCase() !== 's') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
