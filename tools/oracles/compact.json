@@ -1,0 +1,154 @@
+{
+  "appId": "br-rescisao",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "terminationType": "sem_justa_causa",
+    "grossMonthlySalaryBrl": "4000.00",
+    "completedYears": "5",
+    "daysWorkedInMonth": "15",
+    "months13th": "6",
+    "monthsVacation": "6",
+    "fgtsHistoricalBalanceBrl": "20000.00"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "4,000.00",
+        null
+      ],
+      "min": "0",
+      "max": "100000000",
+      "extra": [
+        ["0", 0],
+        ["4000", 400000],
+        ["4000.00", 400000],
+        ["20000.00", 2000000],
+        ["-1.00", null],
+        ["4000.123", null]
+      ],
+      "basis": "BR-BRL-MONEY: Strict non-negative BRL parser (0.00..1000000.00, 2 decimal places / centavos, ungrouped, unsigned)"
+    },
+    "fields": {
+      "terminationTypeField": {
+        "field": "terminationType",
+        "outputId": "fgtsFineBrl",
+        "evaluationDate": "2026-06-01",
+        "valid": ["acordo_484a", 400000],
+        "cases": [["", null], ["dismissal", null], ["resign", null]],
+        "basis": "Brazil CLT termination type enum (sem_justa_causa / acordo_484a / pedido_demissao / justa_causa)"
+      },
+      "grossMonthlySalaryBrlField": {
+        "field": "grossMonthlySalaryBrl",
+        "outputId": "salaryBalanceBrl",
+        "evaluationDate": "2026-06-01",
+        "valid": ["6000.00", 300000],
+        "cases": [["", null], ["0", null], ["0.00", null], ["-100.00", null], ["1000000.01", null], ["4,000.00", null], ["4000.123", null]],
+        "basis": "Gross monthly salary in BRL (>0, 0.01..1000000.00, ungrouped, <=2dp)"
+      },
+      "completedYearsField": {
+        "field": "completedYears",
+        "outputId": "noticeDays",
+        "evaluationDate": "2026-06-01",
+        "valid": ["10", 60],
+        "cases": [["", null], ["-1", null], ["51", null], ["5.5", null]],
+        "basis": "Completed years of continuous service (integer 0..50)"
+      },
+      "daysWorkedInMonthField": {
+        "field": "daysWorkedInMonth",
+        "outputId": "salaryBalanceBrl",
+        "evaluationDate": "2026-06-01",
+        "valid": ["30", 400000],
+        "cases": [["", null], ["-1", null], ["31", null], ["15.5", null]],
+        "basis": "Days worked in termination month (integer 0..30 per CLT Art. 64)"
+      },
+      "months13thField": {
+        "field": "months13th",
+        "outputId": "thirteenthPropBrl",
+        "evaluationDate": "2026-06-01",
+        "valid": ["12", 400000],
+        "cases": [["", null], ["-1", null], ["13", null], ["6.5", null]],
+        "basis": "Proportional 13th salary avos (integer 0..12)"
+      },
+      "monthsVacationField": {
+        "field": "monthsVacation",
+        "outputId": "vacationPropBaseBrl",
+        "evaluationDate": "2026-06-01",
+        "valid": ["12", 400000],
+        "cases": [["", null], ["-1", null], ["13", null], ["6.5", null]],
+        "basis": "Proportional vacation avos (integer 0..12)"
+      },
+      "fgtsHistoricalBalanceBrlField": {
+        "field": "fgtsHistoricalBalanceBrl",
+        "outputId": "fgtsFineBrl",
+        "evaluationDate": "2026-06-01",
+        "valid": ["10000.00", 400000],
+        "cases": [["", null], ["-1.00", null], ["1000000.01", null], ["20,000.00", null], ["100.123", null]],
+        "basis": "Historical FGTS deposits in BRL (0.00..1000000.00, ungrouped, <=2dp)"
+      }
+    },
+    "boundaries": {
+      "noticeCap20Years": {
+        "field": "completedYears",
+        "outputId": "noticeDays",
+        "evaluationDate": "2026-06-01",
+        "before": ["19", 87],
+        "at": ["20", 90],
+        "after": ["25", 90],
+        "basis": "Lei 12.506/2011 proportional notice cap: 19y=87d, 20y=90d, 25y=90d"
+      },
+      "noticeZeroYears": {
+        "field": "completedYears",
+        "outputId": "noticeDays",
+        "evaluationDate": "2026-06-01",
+        "before": ["0", 30],
+        "at": ["1", 33],
+        "after": ["2", 36],
+        "basis": "Lei 12.506/2011 base notice: 0y=30d, 1y=33d, 2y=36d"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "Default & LAW-SPEC Cases 2 & 4: sem_justa_causa, 5y, R$4,000, FGTS R$20,000 -> 45d notice, R$8,000 fine", {}, {"noticeDays": 45, "noticePayBrl": 600000, "salaryBalanceBrl": 200000, "thirteenthPropBrl": 200000, "vacationPropBaseBrl": 200000, "vacationOneThirdBrl": 66667, "vacationTotalBrl": 266667, "grossTrctBrl": 1266667, "fgtsFineRatePct": 40, "fgtsFineBrl": 800000, "fgtsWithdrawableBrl": 2800000, "totalCombinedBrl": 4066667, "unemploymentEligible": true}, "30+3*5=45d; notice=4000*45/30=6000; saldo=2000; 13th=2000; vac=2000+666.67; TRCT=12666.67; FGTS 40%=8000 exact; withdraw=28000; total=40666.67"],
+    ["O02", "LAW-SPEC Case 1: 0 completed years, sem_justa_causa -> 30d notice = R$4,000", {"completedYears": "0"}, {"noticeDays": 30, "noticePayBrl": 400000, "grossTrctBrl": 1066667, "fgtsFineBrl": 800000, "totalCombinedBrl": 3866667}, "Lei 12.506/11 0y -> 30d notice = R$4,000; TRCT=2000+4000+2000+2666.67=10666.67"],
+    ["O03", "LAW-SPEC Case 3: 25 completed years, sem_justa_causa -> capped at 90d notice = R$12,000", {"completedYears": "25"}, {"noticeDays": 90, "noticePayBrl": 1200000, "grossTrctBrl": 1866667, "fgtsFineBrl": 800000, "totalCombinedBrl": 4666667}, "Lei 12.506/11 min(90, 30+75)=90d -> R$12,000; TRCT=18666.67"],
+    ["O04", "LAW-SPEC Case 5: acordo_484a, 5y, FGTS R$20,000 -> 45d half-notice R$3,000, 20% fine R$4,000, 80% withdraw R$19,200", {"terminationType": "acordo_484a"}, {"noticeDays": 45, "noticePayBrl": 300000, "salaryBalanceBrl": 200000, "thirteenthPropBrl": 200000, "vacationTotalBrl": 266667, "grossTrctBrl": 966667, "fgtsFineRatePct": 20, "fgtsFineBrl": 400000, "fgtsWithdrawableBrl": 1920000, "totalCombinedBrl": 2886667, "unemploymentEligible": false}, "Art. 484-A: 50% of 45d=R$3,000; 20% of 20000=R$4,000 exact; 80% of 24000=R$19,200; no unemployment"],
+    ["O05", "LAW-SPEC Case 6 (T2 Fix): pedido_demissao, 5y, FGTS R$20,000 -> fixed 30d notice, R$0 notice pay, R$0 FGTS fine", {"terminationType": "pedido_demissao"}, {"noticeDays": 30, "noticePayBrl": 0, "salaryBalanceBrl": 200000, "thirteenthPropBrl": 200000, "vacationTotalBrl": 266667, "grossTrctBrl": 666667, "fgtsFineRatePct": 0, "fgtsFineBrl": 0, "fgtsWithdrawableBrl": 0, "totalCombinedBrl": 666667, "unemploymentEligible": false}, "Resignation: fixed 30d notice (no +3d/yr), R$0 notice pay, R$0 FGTS fine/withdrawal"],
+    ["O06", "LAW-SPEC Case 7 (T2 Fix): justa_causa, 5y -> 0d notice, R$0 13th/vacation, only Saldo de Salário R$2,000", {"terminationType": "justa_causa"}, {"noticeDays": 0, "noticePayBrl": 0, "salaryBalanceBrl": 200000, "thirteenthPropBrl": 0, "vacationPropBaseBrl": 0, "vacationOneThirdBrl": 0, "vacationTotalBrl": 0, "grossTrctBrl": 200000, "fgtsFineRatePct": 0, "fgtsFineBrl": 0, "fgtsWithdrawableBrl": 0, "totalCombinedBrl": 200000, "unemploymentEligible": false}, "Justa causa: 0d notice, forfeits 13th & proportional vacation, keeps Saldo de Salário R$2,000"],
+    ["O07", "CLIFF: 1 completed year, sem_justa_causa -> 33d notice = R$4,400", {"completedYears": "1"}, {"noticeDays": 33, "noticePayBrl": 440000, "grossTrctBrl": 1106667}, "30+3*1=33d; 4000*33/30=4400"],
+    ["O08", "CLIFF: 19 completed years, sem_justa_causa -> 87d notice = R$11,600", {"completedYears": "19"}, {"noticeDays": 87, "noticePayBrl": 1160000, "grossTrctBrl": 1826667}, "30+3*19=87d; 4000*87/30=11600"],
+    ["O09", "CLIFF: 20 completed years, sem_justa_causa -> exact 90d cap = R$12,000", {"completedYears": "20"}, {"noticeDays": 90, "noticePayBrl": 1200000, "grossTrctBrl": 1866667}, "30+3*20=90d cap; 4000*90/30=12000"],
+    ["O10", "CLIFF: 50 completed years (max), sem_justa_causa -> capped at 90d = R$12,000", {"completedYears": "50"}, {"noticeDays": 90, "noticePayBrl": 1200000, "grossTrctBrl": 1866667}, "Max 50y still capped at 90d"],
+    ["O11", "pedido_demissao with 25 completed years -> still fixed 30d notice (NOT 90d)", {"terminationType": "pedido_demissao", "completedYears": "25"}, {"noticeDays": 30, "noticePayBrl": 0, "fgtsFineBrl": 0}, "Employee resignation never gains +3d/yr under Lei 12.506/11"],
+    ["O12", "justa_causa with 25 completed years -> still 0d notice", {"terminationType": "justa_causa", "completedYears": "25"}, {"noticeDays": 0, "noticePayBrl": 0, "fgtsFineBrl": 0}, "Just cause always has 0d notice"],
+    ["O13", "acordo_484a with 0 completed years -> 30d notice, 50% indemnified = R$2,000", {"terminationType": "acordo_484a", "completedYears": "0"}, {"noticeDays": 30, "noticePayBrl": 200000, "grossTrctBrl": 866667, "fgtsFineBrl": 400000, "fgtsWithdrawableBrl": 1920000}, "30d * 50% = R$2,000; TRCT=8666.67"],
+    ["O14", "acordo_484a with 20 completed years -> 90d cap, 50% indemnified = R$6,000", {"terminationType": "acordo_484a", "completedYears": "20"}, {"noticeDays": 90, "noticePayBrl": 600000, "grossTrctBrl": 1266667, "fgtsFineBrl": 400000, "fgtsWithdrawableBrl": 1920000}, "90d * 50% = R$6,000; TRCT=12666.67"],
+    ["O15", "acordo_484a with 1 completed year -> 33d notice, 50% = R$2,200", {"terminationType": "acordo_484a", "completedYears": "1"}, {"noticeDays": 33, "noticePayBrl": 220000, "grossTrctBrl": 886667}, "4000*33/60=2200"],
+    ["O16", "Zero days worked in month -> Saldo de Salário R$0.00", {"daysWorkedInMonth": "0"}, {"salaryBalanceBrl": 0, "grossTrctBrl": 1066667}, "0/30 = R$0; TRCT=6000+2000+2666.67=10666.67"],
+    ["O17", "Full 30 days worked in month -> Saldo de Salário R$4,000.00", {"daysWorkedInMonth": "30"}, {"salaryBalanceBrl": 400000, "grossTrctBrl": 1466667}, "30/30 = R$4,000; TRCT=4000+6000+2000+2666.67=14666.67"],
+    ["O18", "Zero 13th and zero vacation avos -> only Saldo + Notice", {"months13th": "0", "monthsVacation": "0"}, {"thirteenthPropBrl": 0, "vacationPropBaseBrl": 0, "vacationOneThirdBrl": 0, "vacationTotalBrl": 0, "grossTrctBrl": 800000}, "2000+6000=8000"],
+    ["O19", "Full 12/12 13th and 12/12 vacation -> 13th R$4,000, vac R$4,000 + R$1,333.33 = R$5,333.33", {"months13th": "12", "monthsVacation": "12"}, {"thirteenthPropBrl": 400000, "vacationPropBaseBrl": 400000, "vacationOneThirdBrl": 133333, "vacationTotalBrl": 533333, "grossTrctBrl": 1733333}, "2000+6000+4000+5333.33=17333.33"],
+    ["O20", "Zero FGTS historical balance, sem_justa_causa -> R$0 fine, R$0 withdrawal", {"fgtsHistoricalBalanceBrl": "0.00"}, {"fgtsFineRatePct": 40, "fgtsFineBrl": 0, "fgtsWithdrawableBrl": 0, "totalCombinedBrl": 1266667}, "0 * 40% = 0; totalCombined = grossTrct"],
+    ["O21", "Zero FGTS historical balance, acordo_484a -> R$0 fine, R$0 withdrawal", {"terminationType": "acordo_484a", "fgtsHistoricalBalanceBrl": "0.00"}, {"fgtsFineRatePct": 20, "fgtsFineBrl": 0, "fgtsWithdrawableBrl": 0, "totalCombinedBrl": 966667}, "0 * 20% = 0; totalCombined = grossTrct"],
+    ["O22", "2026 minimum-wage scale R$1,621.00, 2y, 10d, 3/12 13th, 4/12 vac, FGTS R$3,112.32, sem_justa_causa", {"grossMonthlySalaryBrl": "1621.00", "completedYears": "2", "daysWorkedInMonth": "10", "months13th": "3", "monthsVacation": "4", "fgtsHistoricalBalanceBrl": "3112.32"}, {"noticeDays": 36, "noticePayBrl": 194520, "salaryBalanceBrl": 54033, "thirteenthPropBrl": 40525, "vacationPropBaseBrl": 54033, "vacationOneThirdBrl": 18011, "vacationTotalBrl": 72044, "grossTrctBrl": 361122, "fgtsFineBrl": 124493, "fgtsWithdrawableBrl": 435725, "totalCombinedBrl": 796847}, "1621*36/30=1945.20; 1621*10/30=540.33; 1621*3/12=405.25; 1621*4/12=540.33 + 180.11=720.44; TRCT=3611.22; FGTS 40%=1244.928->1244.93; withdraw=4357.25; total=7968.47"],
+    ["O23", "HALF_UP exact centavo tie: salary R$3,333.33, 1y, 7d, 5/12 13th, 7/12 vac, FGTS R$12,345.67, sem_justa_causa", {"grossMonthlySalaryBrl": "3333.33", "completedYears": "1", "daysWorkedInMonth": "7", "months13th": "5", "monthsVacation": "7", "fgtsHistoricalBalanceBrl": "12345.67"}, {"noticeDays": 33, "noticePayBrl": 366666, "salaryBalanceBrl": 77778, "thirteenthPropBrl": 138889, "vacationPropBaseBrl": 194444, "vacationOneThirdBrl": 64815, "vacationTotalBrl": 259259, "grossTrctBrl": 842592, "fgtsFineBrl": 493827, "fgtsWithdrawableBrl": 1728394, "totalCombinedBrl": 2570986}, "3333.33*33/30=3666.663->3666.66; *7/30=777.777->777.78; *5/12=1388.8875->1388.89; *7/12=1944.4425->1944.44; /3=648.1467->648.15; FGTS 40%=4938.268->4938.27"],
+    ["O24", "HALF_UP exact .5 centavo tie on acordo_484a 50% notice: salary R$1,000.01, 0y -> 1000.01*30/60=500.005->500.01", {"terminationType": "acordo_484a", "grossMonthlySalaryBrl": "1000.01", "completedYears": "0", "daysWorkedInMonth": "15", "months13th": "0", "monthsVacation": "0", "fgtsHistoricalBalanceBrl": "1000.05"}, {"noticeDays": 30, "noticePayBrl": 50001, "salaryBalanceBrl": 50001, "grossTrctBrl": 100002, "fgtsFineBrl": 20001, "fgtsWithdrawableBrl": 96005, "totalCombinedBrl": 196007}, "100001*30/60=50000.5->50001; saldo=50000.5->50001; fine=100005*20/100=20001; totalFGTS=120006*80/100=96004.8->96005"],
+    ["O25", "High earner R$15,000.00, 10y, 20d, 10/12 13th, 8/12 vac, FGTS R$144,000.00, sem_justa_causa", {"grossMonthlySalaryBrl": "15000.00", "completedYears": "10", "daysWorkedInMonth": "20", "months13th": "10", "monthsVacation": "8", "fgtsHistoricalBalanceBrl": "144000.00"}, {"noticeDays": 60, "noticePayBrl": 3000000, "salaryBalanceBrl": 1000000, "thirteenthPropBrl": 1250000, "vacationPropBaseBrl": 1000000, "vacationOneThirdBrl": 333333, "vacationTotalBrl": 1333333, "grossTrctBrl": 6583333, "fgtsFineBrl": 5760000, "fgtsWithdrawableBrl": 20160000, "totalCombinedBrl": 26743333}, "60d notice=30000; saldo=10000; 13th=12500; vac=10000+3333.33; TRCT=65833.33; FGTS 40%=57600; withdraw=201600"],
+    ["O26", "High earner R$15,000.00, 10y, acordo_484a, FGTS R$144,000.00", {"terminationType": "acordo_484a", "grossMonthlySalaryBrl": "15000.00", "completedYears": "10", "daysWorkedInMonth": "20", "months13th": "10", "monthsVacation": "8", "fgtsHistoricalBalanceBrl": "144000.00"}, {"noticeDays": 60, "noticePayBrl": 1500000, "salaryBalanceBrl": 1000000, "thirteenthPropBrl": 1250000, "vacationTotalBrl": 1333333, "grossTrctBrl": 5083333, "fgtsFineBrl": 2880000, "fgtsWithdrawableBrl": 13824000, "totalCombinedBrl": 18907333, "unemploymentEligible": false}, "60d*50%=15000; TRCT=50833.33; FGTS 20%=28800; 80% of 172800=138240"],
+    ["O27", "pedido_demissao with 12/12 13th & 12/12 vac, 30d worked, R$6,000", {"terminationType": "pedido_demissao", "grossMonthlySalaryBrl": "6000.00", "completedYears": "8", "daysWorkedInMonth": "30", "months13th": "12", "monthsVacation": "12", "fgtsHistoricalBalanceBrl": "45000.00"}, {"noticeDays": 30, "noticePayBrl": 0, "salaryBalanceBrl": 600000, "thirteenthPropBrl": 600000, "vacationPropBaseBrl": 600000, "vacationOneThirdBrl": 200000, "vacationTotalBrl": 800000, "grossTrctBrl": 2000000, "fgtsFineRatePct": 0, "fgtsFineBrl": 0, "fgtsWithdrawableBrl": 0, "totalCombinedBrl": 2000000, "unemploymentEligible": false}, "6000+6000+8000=20000; fixed 30d notice, R$0 FGTS"],
+    ["O28", "justa_causa with 0 days worked -> R$0.00 across all outputs", {"terminationType": "justa_causa", "daysWorkedInMonth": "0"}, {"noticeDays": 0, "noticePayBrl": 0, "salaryBalanceBrl": 0, "thirteenthPropBrl": 0, "vacationTotalBrl": 0, "grossTrctBrl": 0, "fgtsFineBrl": 0, "fgtsWithdrawableBrl": 0, "totalCombinedBrl": 0}, "Justa causa + 0 days worked = R$0.00"],
+    ["O29", "justa_causa with 30 days worked, R$7,500 -> Saldo R$7,500 only", {"terminationType": "justa_causa", "grossMonthlySalaryBrl": "7500.00", "daysWorkedInMonth": "30", "months13th": "12", "monthsVacation": "12"}, {"noticeDays": 0, "noticePayBrl": 0, "salaryBalanceBrl": 750000, "thirteenthPropBrl": 0, "vacationTotalBrl": 0, "grossTrctBrl": 750000, "fgtsFineBrl": 0, "totalCombinedBrl": 750000}, "Justa causa preserves full 30d salary balance R$7,500 only"],
+    ["O30", "MIN SALARY BOUNDARY: R$0.01 salary, 0y, 30d, 12/12, R$0 FGTS", {"grossMonthlySalaryBrl": "0.01", "completedYears": "0", "daysWorkedInMonth": "30", "months13th": "12", "monthsVacation": "12", "fgtsHistoricalBalanceBrl": "0.00"}, {"noticeDays": 30, "noticePayBrl": 1, "salaryBalanceBrl": 1, "thirteenthPropBrl": 1, "vacationPropBaseBrl": 1, "vacationOneThirdBrl": 0, "vacationTotalBrl": 1, "grossTrctBrl": 4, "fgtsFineBrl": 0, "totalCombinedBrl": 4}, "1 cent * 30/30 = 1 cent; 1/3 rounds to 0; total 4 cents"],
+    ["O31", "MAX SALARY & FGTS BOUNDARY: R$100,000 salary, 20y, 30d, 12/12, R$500,000 FGTS", {"grossMonthlySalaryBrl": "100000.00", "completedYears": "20", "daysWorkedInMonth": "30", "months13th": "12", "monthsVacation": "12", "fgtsHistoricalBalanceBrl": "500000.00"}, {"noticeDays": 90, "noticePayBrl": 30000000, "salaryBalanceBrl": 10000000, "thirteenthPropBrl": 10000000, "vacationPropBaseBrl": 10000000, "vacationOneThirdBrl": 3333333, "vacationTotalBrl": 13333333, "grossTrctBrl": 63333333, "fgtsFineBrl": 20000000, "fgtsWithdrawableBrl": 70000000, "totalCombinedBrl": 133333333}, "Large executive severance without overflow"],
+    ["O32", "1/12 avo 13th and 1/12 avo vacation, R$3,000, 1d worked, sem_justa_causa", {"grossMonthlySalaryBrl": "3000.00", "completedYears": "0", "daysWorkedInMonth": "1", "months13th": "1", "monthsVacation": "1", "fgtsHistoricalBalanceBrl": "240.00"}, {"noticeDays": 30, "noticePayBrl": 300000, "salaryBalanceBrl": 10000, "thirteenthPropBrl": 25000, "vacationPropBaseBrl": 25000, "vacationOneThirdBrl": 8333, "vacationTotalBrl": 33333, "grossTrctBrl": 368333, "fgtsFineBrl": 9600, "fgtsWithdrawableBrl": 33600, "totalCombinedBrl": 401933}, "1d=100; 30d=3000; 1/12=250; vac=250+83.33=333.33; TRCT=3683.33; FGTS 40%=96; withdraw=336"],
+    ["O33", "WINDOW START 2017-11-11 (Reforma Trabalhista Art. 484-A effective date): acordo_484a", {"terminationType": "acordo_484a"}, {"noticeDays": 45, "noticePayBrl": 300000, "fgtsFineBrl": 400000, "fgtsWithdrawableBrl": 1920000}, "Active on Reforma Trabalhista effective start date 2017-11-11", "2017-11-11", "boundary"],
+    ["O34", "WINDOW END 2026-12-31: sem_justa_causa default", {}, {"noticeDays": 45, "noticePayBrl": 600000, "fgtsFineBrl": 800000, "fgtsWithdrawableBrl": 2800000, "totalCombinedBrl": 4066667}, "Active on effective end date 2026-12-31", "2026-12-31", "boundary"]
+  ]
+}

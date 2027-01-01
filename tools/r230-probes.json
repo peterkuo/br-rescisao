@@ -1,0 +1,293 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "4,000.00",
+      null
+    ],
+    "min": "0",
+    "max": "100000000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "4000",
+        400000
+      ],
+      [
+        "4000.00",
+        400000
+      ],
+      [
+        "20000.00",
+        2000000
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "4000.123",
+        null
+      ]
+    ],
+    "basis": "BR-BRL-MONEY: Strict non-negative BRL parser (0.00..1000000.00, 2 decimal places / centavos, ungrouped, unsigned)"
+  },
+  "fields": {
+    "terminationTypeField": {
+      "field": "terminationType",
+      "outputId": "fgtsFineBrl",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "acordo_484a",
+        400000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "dismissal",
+          null
+        ],
+        [
+          "resign",
+          null
+        ]
+      ],
+      "basis": "Brazil CLT termination type enum (sem_justa_causa / acordo_484a / pedido_demissao / justa_causa)"
+    },
+    "grossMonthlySalaryBrlField": {
+      "field": "grossMonthlySalaryBrl",
+      "outputId": "salaryBalanceBrl",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "6000.00",
+        300000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0",
+          null
+        ],
+        [
+          "0.00",
+          null
+        ],
+        [
+          "-100.00",
+          null
+        ],
+        [
+          "1000000.01",
+          null
+        ],
+        [
+          "4,000.00",
+          null
+        ],
+        [
+          "4000.123",
+          null
+        ]
+      ],
+      "basis": "Gross monthly salary in BRL (>0, 0.01..1000000.00, ungrouped, <=2dp)"
+    },
+    "completedYearsField": {
+      "field": "completedYears",
+      "outputId": "noticeDays",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "10",
+        60
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "51",
+          null
+        ],
+        [
+          "5.5",
+          null
+        ]
+      ],
+      "basis": "Completed years of continuous service (integer 0..50)"
+    },
+    "daysWorkedInMonthField": {
+      "field": "daysWorkedInMonth",
+      "outputId": "salaryBalanceBrl",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "30",
+        400000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "31",
+          null
+        ],
+        [
+          "15.5",
+          null
+        ]
+      ],
+      "basis": "Days worked in termination month (integer 0..30 per CLT Art. 64)"
+    },
+    "months13thField": {
+      "field": "months13th",
+      "outputId": "thirteenthPropBrl",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "12",
+        400000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "13",
+          null
+        ],
+        [
+          "6.5",
+          null
+        ]
+      ],
+      "basis": "Proportional 13th salary avos (integer 0..12)"
+    },
+    "monthsVacationField": {
+      "field": "monthsVacation",
+      "outputId": "vacationPropBaseBrl",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "12",
+        400000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "13",
+          null
+        ],
+        [
+          "6.5",
+          null
+        ]
+      ],
+      "basis": "Proportional vacation avos (integer 0..12)"
+    },
+    "fgtsHistoricalBalanceBrlField": {
+      "field": "fgtsHistoricalBalanceBrl",
+      "outputId": "fgtsFineBrl",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "10000.00",
+        400000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "1000000.01",
+          null
+        ],
+        [
+          "20,000.00",
+          null
+        ],
+        [
+          "100.123",
+          null
+        ]
+      ],
+      "basis": "Historical FGTS deposits in BRL (0.00..1000000.00, ungrouped, <=2dp)"
+    }
+  },
+  "boundaries": {
+    "noticeCap20Years": {
+      "field": "completedYears",
+      "outputId": "noticeDays",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "19",
+        87
+      ],
+      "at": [
+        "20",
+        90
+      ],
+      "after": [
+        "25",
+        90
+      ],
+      "basis": "Lei 12.506/2011 proportional notice cap: 19y=87d, 20y=90d, 25y=90d"
+    },
+    "noticeZeroYears": {
+      "field": "completedYears",
+      "outputId": "noticeDays",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "0",
+        30
+      ],
+      "at": [
+        "1",
+        33
+      ],
+      "after": [
+        "2",
+        36
+      ],
+      "basis": "Lei 12.506/2011 base notice: 0y=30d, 1y=33d, 2y=36d"
+    }
+  }
+}

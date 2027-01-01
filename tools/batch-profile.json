@@ -1,0 +1,74 @@
+{
+  "version": "1.2.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "BR-BRL-MONEY: Strict non-negative BRL parser (0.00..1000000.00, 2 decimal places / centavos, ungrouped, unsigned)",
+      "regional": true
+    },
+    "terminationTypeField": {
+      "kind": "field",
+      "basis": "Brazil CLT termination type enum (sem_justa_causa / acordo_484a / pedido_demissao / justa_causa)",
+      "regional": true
+    },
+    "grossMonthlySalaryBrlField": {
+      "kind": "field",
+      "basis": "Gross monthly salary in BRL (>0, 0.01..1000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "completedYearsField": {
+      "kind": "field",
+      "basis": "Completed years of continuous service (integer 0..50)",
+      "regional": true
+    },
+    "daysWorkedInMonthField": {
+      "kind": "field",
+      "basis": "Days worked in termination month (integer 0..30 per CLT Art. 64)",
+      "regional": true
+    },
+    "months13thField": {
+      "kind": "field",
+      "basis": "Proportional 13th salary avos (integer 0..12)",
+      "regional": true
+    },
+    "monthsVacationField": {
+      "kind": "field",
+      "basis": "Proportional vacation avos (integer 0..12)",
+      "regional": true
+    },
+    "fgtsHistoricalBalanceBrlField": {
+      "kind": "field",
+      "basis": "Historical FGTS deposits in BRL (0.00..1000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "noticeCap20Years": {
+      "kind": "boundary",
+      "basis": "Lei 12.506/2011 proportional notice cap: 19y=87d, 20y=90d, 25y=90d",
+      "regional": true
+    },
+    "noticeZeroYears": {
+      "kind": "boundary",
+      "basis": "Lei 12.506/2011 base notice: 0y=30d, 1y=33d, 2y=36d",
+      "regional": true
+    }
+  }
+}

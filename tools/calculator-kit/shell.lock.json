@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "br-rescisao",
+  "defaultLang": "pt-BR",
+  "accent": "#15803d",
+  "accentSoft": "#f0fdf4",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "1c275dfa5b3d0968401a554b81ec2a02625e3d7ce4f256c9484d9aee9a7cdaf3",
+    "site.js": "eef23bd8ae7c9bd333f3b9e2a943322d6a4af933ffa911cd22f5422138572012",
+    "download.js": "41f6b313ec06c6068f06d2845ca3fc41eb51186a7f664aa83dd685d291132fa8",
+    "style.css": "6dc47ba2900f919a922f54e076063c4ced81728705e352092bdb1be36ae33448"
+  }
+}

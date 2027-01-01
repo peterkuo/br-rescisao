@@ -1,0 +1,76 @@
+{
+  "slug": "br-rescisao",
+  "region": "BR",
+  "modelFamily": "M11",
+  "defaultLang": "pt-BR",
+  "themeColor": "#15803d",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "Brazil CLT Severance Calculator — Rescisão Trabalhista (2026)",
+  "displayNameZh": "巴西 CLT 離職結算試算 — Rescisão Trabalhista (2026)",
+  "shortName": "BR Rescisão 2026",
+  "descriptionEn": "Calculate Brazil CLT termination payout (Rescisão Trabalhista): proportional notice (Lei 12.506/2011: 30+3d/yr max 90d), Art. 484-A mutual agreement (50% notice & 20% FGTS fine), 40% FGTS fine, saldo de salário, 13º and férias + 1/3 offline.",
+  "langs": ["pt-BR", "en", "zh-TW"],
+  "presets": {
+    "semJusta5y": {
+      "terminationType": "sem_justa_causa",
+      "grossMonthlySalaryBrl": "4000.00",
+      "completedYears": "5",
+      "daysWorkedInMonth": "15",
+      "months13th": "6",
+      "monthsVacation": "6",
+      "fgtsHistoricalBalanceBrl": "20000.00"
+    },
+    "acordo5y": {
+      "terminationType": "acordo_484a",
+      "grossMonthlySalaryBrl": "4000.00",
+      "completedYears": "5",
+      "daysWorkedInMonth": "15",
+      "months13th": "6",
+      "monthsVacation": "6",
+      "fgtsHistoricalBalanceBrl": "20000.00"
+    },
+    "pedido5y": {
+      "terminationType": "pedido_demissao",
+      "grossMonthlySalaryBrl": "4000.00",
+      "completedYears": "5",
+      "daysWorkedInMonth": "15",
+      "months13th": "6",
+      "monthsVacation": "6",
+      "fgtsHistoricalBalanceBrl": "20000.00"
+    },
+    "justaCausa": {
+      "terminationType": "justa_causa",
+      "grossMonthlySalaryBrl": "4000.00",
+      "completedYears": "5",
+      "daysWorkedInMonth": "15",
+      "months13th": "6",
+      "monthsVacation": "6",
+      "fgtsHistoricalBalanceBrl": "20000.00"
+    }
+  },
+  "directoryNames": {
+    "en": "Brazil CLT Severance (Rescisão)",
+    "zh-TW": "巴西離職結算試算（Rescisão）",
+    "zh-CN": "巴西离职结算试算（Rescisão）",
+    "ja": "ブラジル退職精算計算（Rescisão）",
+    "ko": "브라질 퇴직 정산 계산기 (Rescisão)",
+    "es": "Liquidación laboral CLT (Brasil)",
+    "pt": "Rescisão Trabalhista CLT (Brasil)",
+    "fr": "Solde de tout compte CLT (Brésil)",
+    "de": "Abfindungsrechner CLT (Brasilien)",
+    "it": "Liquidazione lavoro CLT (Brasile)",
+    "ru": "Расчёт увольнения CLT (Бразилия)",
+    "tr": "Kıdem ve çıkış tazminatı (Brezilya)",
+    "ar": "حاسبة مستحقات نهاية الخدمة (البرازيل)",
+    "hi": "ब्राज़ील CLT नौकरी समाप्ति गणना",
+    "bn": "ব্রাজিল CLT চাকরি সমাপ্তি হিসাব",
+    "id": "Kalkulator Pesangon CLT (Brasil)",
+    "vi": "Tính trợ cấp thôi việc CLT (Brazil)",
+    "th": "คำนวณเงินชดเชยเลิกจ้าง CLT (บราซิล)"
+  },
+  "lawScopeZh": "巴西 CLT 離職結算（Lei 12.506/2011 比例預告期 30+3天/年上限90天、Art. 484-A 協議離職半額預告與20% FGTS罰金、無故解僱40% FGTS罰金、自願離職固定30天0%罰金、正當理由解僱0天、工資餘額、比例13薪與比例特休+1/3）2026 之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "巴西 CLT 離職結算（Rescisão Trabalhista）2026 即時試算、四種離職情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（總計可領、TRCT 稅前、FGTS 罰金）與完整明細",
+  "phoneReasonZh": "行動裝置快速比較巴西 CLT 四種離職型態之預告天數、TRCT 項目與 FGTS 40%／20% 罰金",
+  "desktopReasonZh": "桌面瀏覽器核對巴西 2026 CLT 離職條文、比例預告天數、FGTS 提領額度與 A4 列印存檔"
+}

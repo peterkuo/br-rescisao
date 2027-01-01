@@ -1,245 +1,230 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR" data-region="BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="BR Rescisão Trabalhista — offline Brazil CLT termination calculator for dismissal without just cause, resignation, mutual agreement, Aviso Prévio (30+3d/yr), 13º, férias+1/3, INSS/IRRF, and 40% FGTS fine.">
+  <meta name="theme-color" content="#15803d">
+  <meta name="description" content="Calculate Brazil CLT termination payout (Rescisão Trabalhista): proportional notice (Lei 12.506/2011: 30+3d/yr max 90d), Art. 484-A mutual agreement (50% notice &amp; 20% FGTS fine), 40% FGTS fine, saldo de salário, 13º and férias + 1/3 offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="BR Rescisão Trabalhista">
-  <meta property="og:description" content="Offline Brazil CLT termination &amp; Rescisão calculator: Aviso Prévio 30+3d/yr, proportional 13º &amp; férias+1/3, INSS/IRRF, and 40% FGTS fine.">
-  <title>BR Rescisão Trabalhista</title>
+  <meta property="og:title" content="Rescisão Trabalhista CLT Brasil (2026)">
+  <meta property="og:description" content="Offline Brazil CLT termination calculator: Lei 12.506/2011 proportional notice (30+3d/yr max 90d), Art. 484-A mutual agreement, and 40%/20% FGTS fine.">
+  <title>Rescisão Trabalhista CLT Brasil (2026)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
-  <script defer src="./versions.js"></script>
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Ir para a calculadora</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">BR Rescisão Trabalhista</strong>
-          <span class="region-badge" data-text="regionBadge">BR Only</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M7 8h10M7 12h10M7 16h6" fill="none"></path>
+          </svg>
+          <strong data-text="appName">Rescisão CLT 2026</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">Brasil · Lei 12.506/11 (30+3d/ano até 90d) · Art. 484-A · Multa FGTS 40% / 20%</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">Idioma</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="pt-BR" selected>Português (BR)</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="br-rescisao-offline.html" data-text="offlineSave" data-title="offlineTitle">Versão offline</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">Sobre</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span class="label" data-text="heroLabel">Est. net payout (TRCT)</span>
-        <span id="statusPill" class="status-pill" data-status="fgts">FGTS withdrawal + 40% fine</span>
-      </div>
-      <div class="hero-metric">
-        <output id="liquidoTrct" dir="ltr">R$ 0,00</output>
-        <span id="totalWithFgts" class="sub-metric"></span>
-      </div>
-      <div class="hero-stats">
-        <div class="stat-cell">
-          <span data-text="grossLabel">Gross verbas</span>
-          <strong id="bdBruto" class="num" dir="ltr">R$ 0,00</strong>
-        </div>
-        <div class="stat-cell">
-          <span data-text="deductLabel">Deductions</span>
-          <strong id="bdDescontos" class="num" dir="ltr">R$ 0,00</strong>
-        </div>
-        <div class="stat-cell">
-          <span data-text="fgtsCashLabel">FGTS + fine</span>
-          <strong id="bdFgts" class="num accent-text" dir="ltr">R$ 0,00</strong>
-        </div>
-      </div>
-      <div class="hero-foot">
-        <span id="tenureSummary" class="muted num"></span>
-        <span id="sdBadge" class="sd-tag"></span>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">CLT &amp; Lei 12.506/2011 · Sem justa causa: 30+3d/ano (máx. 90d) + 40% FGTS · Acordo Art. 484-A: 50% aviso + 20% FGTS (saque 80%) · Pedido: 30d fixo</span>
+    </div>
+
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="Resumo Rescisão">
+      <div class="ms-item"><span data-text="msTotal">Total geral</span><strong id="msTotalVal">R$ 40.666,67</strong></div>
+      <div class="ms-item"><span data-text="msTrct">TRCT bruto</span><strong id="msTrctVal">R$ 12.666,67</strong></div>
+      <div class="ms-item"><span data-text="msFine">Multa FGTS</span><strong id="msFineVal">R$ 8.000,00</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="field">
-        <span class="label" data-text="tipoLabel">Termination type</span>
-        <div class="tipo-grid" role="group">
-          <button type="button" class="seg-btn" data-tipo="semJustaCausa">
-            <strong data-text="tipoSemJusta">Without just cause</strong>
-            <small data-text="tipoSemJustaSub">Full rights + 40% FGTS</small>
-          </button>
-          <button type="button" class="seg-btn" data-tipo="pedidoDemissao">
-            <strong data-text="tipoPedido">Resignation</strong>
-            <small data-text="tipoPedidoSub">Employee quit</small>
-          </button>
-          <button type="button" class="seg-btn" data-tipo="acordo">
-            <strong data-text="tipoAcordo">Mutual agreement</strong>
-            <small data-text="tipoAcordoSub">Art. 484-A · 20% FGTS</small>
-          </button>
-          <button type="button" class="seg-btn" data-tipo="justaCausa">
-            <strong data-text="tipoJusta">For just cause</strong>
-            <small data-text="tipoJustaSub">Balance + accrued vac.</small>
-          </button>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Motivo, Salário &amp; FGTS (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Redefinir</button>
         </div>
-      </div>
 
-      <div class="field">
-        <label for="salario" class="label" data-text="salarioLabel">Monthly gross salary (BRL)</label>
-        <div class="stepper">
-          <button id="salarioDown" type="button" aria-label="-500">−500</button>
-          <input id="salario" type="number" inputmode="decimal" min="500" max="100000" step="100" value="3500">
-          <button id="salarioUp" type="button" aria-label="+500">+500</button>
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="semJusta5y" data-text="presetSemJusta">Sem justa causa 5a</button>
+          <button type="button" class="chip" data-preset="acordo5y" data-text="presetAcordo">Acordo Art. 484-A</button>
+          <button type="button" class="chip" data-preset="pedido5y" data-text="presetPedido">Pedido demissão</button>
+          <button type="button" class="chip" data-preset="justaCausa" data-text="presetJusta">Justa causa</button>
         </div>
-      </div>
 
-      <div class="two-col">
-        <div class="field">
-          <label for="admissao" class="label" data-text="admissaoLabel">Hire date</label>
-          <input id="admissao" type="date" value="2023-06-05">
-        </div>
-        <div class="field">
-          <label for="demissao" class="label" data-text="demissaoLabel">Termination date</label>
-          <input id="demissao" type="date" value="2026-03-18">
-        </div>
-      </div>
-
-      <div id="avisoField" class="field">
-        <span class="label" data-text="avisoLabel">Notice period (Aviso Prévio)</span>
-        <div class="mode-row" role="group">
-          <button id="avisoIndBtn" type="button" class="mode-btn" data-aviso="indenizado" data-text="avisoIndenizado">Paid in lieu</button>
-          <button id="avisoTrabBtn" type="button" class="mode-btn" data-aviso="trabalhado" data-text="avisoTrabalhado">Worked</button>
-          <button id="avisoNaoBtn" type="button" class="mode-btn" data-aviso="naoCumprido" data-text="avisoNaoCumprido" hidden>Not worked (−30d)</button>
-        </div>
-      </div>
-
-      <div class="two-col">
-        <div class="field">
-          <span class="label" data-text="feriasVencLabel">Accrued unused vacation</span>
-          <div class="pill-row" role="group">
-            <button type="button" class="pill-sm" data-ferias="0" data-text="feriasVenc0">None (0)</button>
-            <button type="button" class="pill-sm" data-ferias="1" data-text="feriasVenc1">+1 (+1/3)</button>
-            <button type="button" class="pill-sm" data-ferias="2" data-text="feriasVenc2">+2 (+1/3)</button>
+        <div class="fields-grid">
+          <div class="field field-wide">
+            <label for="terminationType" data-text="lblTermination">Tipo de rescisão</label>
+            <select id="terminationType" name="terminationType">
+              <option value="sem_justa_causa" data-text="termSemJusta" selected>Sem justa causa (40%)</option>
+              <option value="acordo_484a" data-text="termAcordo">Acordo Art. 484-A (20%)</option>
+              <option value="pedido_demissao" data-text="termPedido">Pedido de demissão (0%)</option>
+              <option value="justa_causa" data-text="termJusta">Justa causa (0%)</option>
+            </select>
+            <small class="hint" data-text="hintTermination">Define aviso prévio proporcional (Lei 12.506/11), multa FGTS (40%/20%/0%) e direito ao Seguro-Desemprego.</small>
+          </div>
+          <div class="field">
+            <label for="grossMonthlySalaryBrl" data-text="lblSalary">Salário bruto mensal (BRL)</label>
+            <input id="grossMonthlySalaryBrl" name="grossMonthlySalaryBrl" type="text" inputmode="decimal" autocomplete="off" value="4000.00">
+            <small class="hint" data-text="hintSalary">Último salário bruto mensal (0.01–1000000.00, ponto decimal, sem separador de milhar).</small>
+          </div>
+          <div class="field">
+            <label for="completedYears" data-text="lblYears">Anos completos (0–50)</label>
+            <input id="completedYears" name="completedYears" type="text" inputmode="numeric" autocomplete="off" value="5">
+            <small class="hint" data-text="hintYears">Anos completos na empresa (+3d/ano no aviso proporcional até 90d).</small>
+          </div>
+          <div class="field">
+            <label for="daysWorkedInMonth" data-text="lblDaysWorked">Dias no mês (0–30)</label>
+            <input id="daysWorkedInMonth" name="daysWorkedInMonth" type="text" inputmode="numeric" autocomplete="off" value="15">
+            <small class="hint" data-text="hintDaysWorked">Dias trabalhados no mês da saída (Saldo de Salário ÷ 30, Art. 64 CLT).</small>
+          </div>
+          <div class="field">
+            <label for="months13th" data-text="lblMonths13">13º proporcional (0–12)</label>
+            <input id="months13th" name="months13th" type="text" inputmode="numeric" autocomplete="off" value="6">
+            <small class="hint" data-text="hintMonths13">Avos de 13º no ano (1/12 por mês com ≥15 dias; zerado na justa causa).</small>
+          </div>
+          <div class="field">
+            <label for="monthsVacation" data-text="lblMonthsVac">Férias prop. (0–12)</label>
+            <input id="monthsVacation" name="monthsVacation" type="text" inputmode="numeric" autocomplete="off" value="6">
+            <small class="hint" data-text="hintMonthsVac">Avos de férias proporcionais (pagas com +1/3 constitucional; zerado na justa causa).</small>
+          </div>
+          <div class="field field-wide">
+            <label for="fgtsHistoricalBalanceBrl" data-text="lblFgtsBalance">Saldo histórico FGTS (BRL)</label>
+            <input id="fgtsHistoricalBalanceBrl" name="fgtsHistoricalBalanceBrl" type="text" inputmode="decimal" autocomplete="off" value="20000.00">
+            <small class="hint" data-text="hintFgtsBalance">Total de depósitos FGTS do contrato (base exata da multa de 40% ou 20%, sem somar mês da rescisão).</small>
           </div>
         </div>
-        <div class="field">
-          <span class="label" data-text="depLabel">IRRF dependents</span>
-          <div class="pill-row" role="group">
-            <button type="button" class="pill-sm" data-dep="0">0</button>
-            <button type="button" class="pill-sm" data-dep="1">1</button>
-            <button type="button" class="pill-sm" data-dep="2">2</button>
-            <button type="button" class="pill-sm" data-dep="3">3</button>
+
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Salvar neste navegador</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Apagar dados salvos</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirmar exclusão?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancelar</button>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="field">
-        <label for="fgtsManual" class="label" data-text="fgtsLabel">Prior FGTS balance (BRL)</label>
-        <div class="fgts-row">
-          <input id="fgtsManual" type="number" inputmode="decimal" min="0" max="5000000" step="100" placeholder="Auto 8%/mo">
-          <button id="fgtsAutoBtn" type="button" class="btn-ghost-sm" data-text="fgtsResetEst">Auto 8%</button>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">Cálculo da Rescisão (2026)</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copiar</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Exportar CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Compartilhar</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Imprimir A4</button>
+          </div>
         </div>
-      </div>
-    </section>
 
-    <section class="card breakdown-card">
-      <h2 class="section-title" data-text="breakdownTitle">Itemized breakdown (TRCT + FGTS)</h2>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
-      <div class="bd-group">
-        <h3 class="group-title" data-text="secProventos">Earnings (Proventos)</h3>
-        <ul id="proventosList" class="ledger-list"></ul>
-      </div>
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiTotal">Total estimado (TRCT + FGTS)</span>
+            <strong id="kpiTotalVal" class="kpi-value">R$ 40.666,67</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiTrct">Verbas rescisórias (TRCT bruto)</span>
+            <strong id="kpiTrctVal" class="kpi-value">R$ 12.666,67</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiFine">Multa rescisória FGTS</span>
+            <strong id="kpiFineVal" class="kpi-value">R$ 8.000,00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiNoticeDays">Aviso prévio (dias)</span>
+            <strong id="kpiNoticeDaysVal" class="kpi-value">45 dias</strong>
+          </div>
+        </div>
 
-      <div class="bd-group">
-        <h3 class="group-title" data-text="secDescontos">Payroll deductions</h3>
-        <ul id="descontosList" class="ledger-list"></ul>
-      </div>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Detalhamento legal (CLT · Lei 12.506/11 · FGTS)</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowTermination">Modalidade de rescisão</dt><dd id="rowTerminationVal">—</dd></div>
+            <div><dt data-text="rowNoticeDays">Aviso prévio legal (Lei 12.506/11)</dt><dd id="rowNoticeDaysVal">—</dd></div>
+            <div><dt data-text="rowNoticePay">Aviso prévio indenizado</dt><dd id="rowNoticePayVal">—</dd></div>
+            <div><dt data-text="rowSalaryBalance">Saldo de salário</dt><dd id="rowSalaryBalanceVal">—</dd></div>
+            <div><dt data-text="rowThirteenth">13º salário proporcional</dt><dd id="rowThirteenthVal">—</dd></div>
+            <div><dt data-text="rowVacBase">Férias proporcionais (base)</dt><dd id="rowVacBaseVal">—</dd></div>
+            <div><dt data-text="rowVacThird">Adicional constitucional (+1/3)</dt><dd id="rowVacThirdVal">—</dd></div>
+            <div><dt data-text="rowGrossTrct">Total bruto TRCT (verbas)</dt><dd id="rowGrossTrctVal">—</dd></div>
+            <div><dt data-text="rowFgtsFine">Multa FGTS sobre saldo histórico</dt><dd id="rowFgtsFineVal">—</dd></div>
+            <div><dt data-text="rowFgtsWithdraw">Saque estimado FGTS + multa</dt><dd id="rowFgtsWithdrawVal">—</dd></div>
+            <div><dt data-text="rowUnemployment">Seguro-Desemprego</dt><dd id="rowUnemploymentVal">—</dd></div>
+          </dl>
+        </div>
 
-      <div class="bd-group">
-        <h3 class="group-title" data-text="secFgts">FGTS (Caixa account)</h3>
-        <ul id="fgtsList" class="ledger-list"></ul>
-      </div>
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Área de transferência bloqueada — selecione e copie o texto abaixo:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Fechar</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
+    </div>
 
-      <div class="action-row">
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Base Legal (2026) &amp; Limites</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.planalto.gov.br/ccivil_03/leis/l12506.htm" target="_blank" rel="noopener noreferrer">Planalto — Lei nº 12.506/2011 (Aviso Prévio Proporcional: 30 dias + 3 dias por ano completo até 90 dias)</a></li>
+        <li><a href="https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm" target="_blank" rel="noopener noreferrer">Planalto — CLT Decreto-Lei nº 5.452/1943 (Art. 477, Art. 484-A Acordo Mútuo &amp; Art. 146 Férias)</a></li>
+        <li><a href="https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm" target="_blank" rel="noopener noreferrer">Planalto — Lei nº 8.036/1990 (FGTS, Multa Rescisória de 40% e Saque de 80% no Acordo)</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; CLT Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <button id="share" type="button" data-text="share">Share</button>
-
-    <section class="help-section">
-      <h3 data-text="taxTableHeading">INSS &amp; IRRF Tax Table</h3>
-      <div class="rule-list" role="group">
-        <button type="button" class="rule-btn" data-tax-table="2026" data-text="taxTable2026">2026 Table</button>
-        <button type="button" class="rule-btn" data-tax-table="2025" data-text="taxTable2025">2025 Table</button>
-      </div>
-      <p data-text="taxTableNote"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Country &amp; Disclaimer</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">Sobre</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Fechar</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>br-clt-rescisao-2026</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="br-rescisao.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Atualizações automáticas online</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Verificar atualizações</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=br-rescisao&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>
